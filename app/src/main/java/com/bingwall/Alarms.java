@@ -335,7 +335,7 @@ public final class Alarms {
                     target == Config.TARGET_LOCK ? "manual-retry-lock" : "manual-retry");
             cfg.setNextAlarmMillis(at);
             Log.w("Alarms", "manual rotation failed, retry in 5 min target="
-                    + Config.targetLabel(target));
+                    + Config.targetLabel(context, target));
         } catch (Throwable t) {
             Log.e("Alarms", "manual retry scheduling failed", t);
         }

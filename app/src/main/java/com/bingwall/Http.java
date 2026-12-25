@@ -55,7 +55,7 @@ public final class Http {
                         throw new IOException("response too large (>" + maxBytes + " bytes)");
                     }
                     if (System.currentTimeMillis() > deadline) {
-                        throw new IOException("读取超出时间预算");
+                        throw new IOException(L10n.get(R.string.http_read_budget));
                     }
                     out.write(buf, 0, n);
                 }
@@ -98,7 +98,7 @@ public final class Http {
                         throw new IOException("image too large (> " + maxBytes + " bytes)");
                     }
                     if (System.currentTimeMillis() > deadline) {
-                        throw new IOException("下载超出时间预算");
+                        throw new IOException(L10n.get(R.string.http_download_budget));
                     }
                     fos.write(buf, 0, n);
                 }
@@ -133,7 +133,7 @@ public final class Http {
         for (int redirect = 0; ; redirect++) {
             long remaining = deadline - System.currentTimeMillis();
             if (remaining < 1500L) {
-                throw new IOException("网络时间预算已用尽");
+                throw new IOException(L10n.get(R.string.http_network_budget));
             }
             URL u = new URL(current);
             HttpURLConnection conn = (HttpURLConnection) u.openConnection();

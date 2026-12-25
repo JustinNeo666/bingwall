@@ -36,7 +36,11 @@ public final class DeviceSetup {
     /** Ask the system to show the "battery usage / unrestricted" dialog. */
     public static void requestBatteryUnrestricted(Activity activity) {
         if (batteryUnrestricted(activity)) {
-            Toast.makeText(activity, "电池优化已是「无限制」", Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    activity,
+                    L10n.get(activity, R.string.toast_battery_already_unrestricted),
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
         try {
@@ -46,7 +50,11 @@ public final class DeviceSetup {
             return;
         } catch (Throwable ignored) {
         }
-        Toast.makeText(activity, "请在系统设置里把电池改为「无限制」", Toast.LENGTH_LONG).show();
+        Toast.makeText(
+                activity,
+                L10n.get(activity, R.string.toast_battery_set_unrestricted),
+                Toast.LENGTH_LONG
+        ).show();
         openAppDetails(activity);
     }
 
@@ -60,9 +68,9 @@ public final class DeviceSetup {
     }
 
     /** Human readable OEM name for the guide text. */
-    public static String oemName() {
+    public static String oemName(Context context) {
         String m = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.trim();
-        return m.length() == 0 ? "本机" : m;
+        return m.length() == 0 ? L10n.get(context, R.string.device_this) : m;
     }
 
     /**
@@ -97,7 +105,11 @@ public final class DeviceSetup {
                 // component not available on this ROM -> next candidate
             }
         }
-        Toast.makeText(activity, "未找到自启动页面，请在应用详情页里允许自启动", Toast.LENGTH_LONG).show();
+        Toast.makeText(
+                activity,
+                L10n.get(activity, R.string.toast_autostart_page_not_found),
+                Toast.LENGTH_LONG
+        ).show();
         openAppDetails(activity);
     }
 

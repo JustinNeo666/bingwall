@@ -212,7 +212,7 @@ public final class ManualStore {
             return true;
         }
         // Do not persist the internal placeholder as if it were the real name.
-        return nonEmpty(e.title) && !"已缓存壁纸".equals(e.title);
+        return nonEmpty(e.title) && !ManualEntry.PLACEHOLDER_TITLE.equals(e.title);
     }
 
     private static boolean nonEmpty(String s) {

@@ -3,6 +3,9 @@ package com.bingwall;
 /** One Bing history / cached wallpaper entry shown in the manual picker. */
 public final class ManualEntry {
 
+    /** Stored placeholder for cached wallpapers whose Bing metadata is unknown. */
+    public static final String PLACEHOLDER_TITLE = "已缓存壁纸";
+
     public String startdate = "";
     public String host = "";
     public String urlbase = "";
@@ -32,10 +35,6 @@ public final class ManualEntry {
                     + "-" + startdate.substring(6, 8);
         }
         return startdate == null ? "" : startdate;
-    }
-
-    public String safeTitle() {
-        return title == null || title.length() == 0 ? "必应壁纸" : title;
     }
 
     /** True when this entry carries enough Bing metadata to download it again. */

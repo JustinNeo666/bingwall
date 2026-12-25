@@ -1,6 +1,6 @@
 id=bingwall
 name=bingwall
-version=v2.0.0
-versionCode=20000
+version=v2.1.0
+versionCode=20010
 author=JustinNeo
 description=自动应用每日必应壁纸或手动选择必应壁纸进行应用 | Automatically apply the daily Bing wallpaper, or manually select a Bing wallpaper to apply

@@ -8,20 +8,13 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.annotation.StringRes
 
-enum class AutoStartState {
-    ALLOWED,
-    DENIED,
-    UNKNOWN,
-    NOT_REQUIRED;
-
-    val label: String
-        get() = when (this) {
-            ALLOWED -> "已允许"
-            DENIED -> "未允许"
-            UNKNOWN -> "无法确定"
-            NOT_REQUIRED -> "无自启动入口"
-        }
+enum class AutoStartState(@StringRes val labelRes: Int) {
+    ALLOWED(R.string.autostart_state_allowed),
+    DENIED(R.string.autostart_state_denied),
+    UNKNOWN(R.string.autostart_state_unknown),
+    NOT_REQUIRED(R.string.autostart_state_not_required),
 }
 
 data class AutoStartResult(
@@ -82,19 +75,22 @@ object BackgroundPermissionChecker {
         if (findVendorAutostartIntent(context) == null) {
             return AutoStartResult(
                 AutoStartState.NOT_REQUIRED,
-                "未找到厂商自启动设置入口，按类原生系统处理；只需电池无限制",
+                L10n.get(context, R.string.autostart_detail_not_required),
             )
         }
 
         if (!xiaomiLike) {
             return AutoStartResult(
                 AutoStartState.UNKNOWN,
-                "检测到厂商自启动入口，但当前系统没有统一的自启动读取接口",
+                L10n.get(context, R.string.autostart_detail_oem_unknown),
             )
         }
 
         val ops = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
-            ?: return AutoStartResult(AutoStartState.UNKNOWN, "AppOpsManager 不可用")
+            ?: return AutoStartResult(
+                AutoStartState.UNKNOWN,
+                L10n.get(context, R.string.autostart_detail_no_appops),
+            )
 
         val uid = context.applicationInfo.uid
         val pkg = context.packageName
@@ -123,7 +119,7 @@ object BackgroundPermissionChecker {
         }
 
         val detail = details.joinToString(", ").ifBlank {
-            "未读到 HyperOS 自启动 AppOps"
+            L10n.get(context, R.string.autostart_detail_no_hyperos)
         }
 
         if (miuiResult == true) {

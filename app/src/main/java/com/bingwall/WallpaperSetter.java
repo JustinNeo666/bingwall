@@ -107,7 +107,7 @@ public final class WallpaperSetter {
             int ret = wm.setStream(in, null, false, which);
             int homeAfter = safeId(wm, WallpaperManager.FLAG_SYSTEM);
             int lockAfter = safeId(wm, WallpaperManager.FLAG_LOCK);
-            verifyApplied(ret, which, homeBefore, homeAfter, lockBefore, lockAfter);
+            verifyApplied(context, ret, which, homeBefore, homeAfter, lockBefore, lockAfter);
             Log.i("WallpaperSetter", "setStream(" + whichName(which) + ") ok, ret=" + ret
                     + " homeId=" + homeBefore + "->" + homeAfter
                     + " lockId=" + lockBefore + "->" + lockAfter);
@@ -149,7 +149,7 @@ public final class WallpaperSetter {
             int ret = wm.setBitmap(bmp, null, false, which);
             int homeAfter = safeId(wm, WallpaperManager.FLAG_SYSTEM);
             int lockAfter = safeId(wm, WallpaperManager.FLAG_LOCK);
-            verifyApplied(ret, which, homeBefore, homeAfter, lockBefore, lockAfter);
+            verifyApplied(context, ret, which, homeBefore, homeAfter, lockBefore, lockAfter);
             Log.i("WallpaperSetter", "setBitmap(" + whichName(which) + ") ok, "
                     + bmp.getWidth() + "x" + bmp.getHeight() + " ret=" + ret
                     + " homeId=" + homeBefore + "->" + homeAfter
@@ -177,7 +177,7 @@ public final class WallpaperSetter {
      * Reject the silent no-op: AOSP returns 0 when the wallpaper service refused
      * to write (no permission / wallpaper unsupported) without throwing.
      */
-    private static void verifyApplied(int returnedId, int which,
+    private static void verifyApplied(Context context, int returnedId, int which,
                                       int homeBefore, int homeAfter,
                                       int lockBefore, int lockAfter) throws IOException {
         if (returnedId != 0) {
@@ -197,7 +197,7 @@ public final class WallpaperSetter {
         if (changed) {
             return;
         }
-        throw new IOException("系统未实际应用壁纸（服务返回 0 且壁纸 id 未变化）");
+        throw new IOException(L10n.get(context, R.string.wallpaper_not_applied));
     }
 
     private static int safeId(WallpaperManager wm, int which) {

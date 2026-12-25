@@ -16,15 +16,15 @@ MODDIR=${0%/*}
 bingwall_runtime_init
 
 usage() {
-    echo "用法: bingwall.sh <命令>"
-    echo "  status                         显示状态"
-    echo "  update [force]                 立即更新（force=强制重设）"
-    echo "  mode screen|original|portrait1080   切换画质模式（下次更新生效）"
-    echo "  log [n]                        查看模块日志（默认 30 行）"
-    echo "  enable | disable               启用/停用守护与自动补更"
-    echo "  restart                        重启守护进程"
-    echo "  carousel off|on                小米 MIUI/HyperOS：停用/恢复「锁屏画报」"
-    echo "  selftest                       自检"
+    echo "用法: bingwall.sh <命令> | Usage: bingwall.sh <command>"
+    echo "  status                         显示状态 | Show status"
+    echo "  update [force]                 立即更新（force=强制重设） | Update now (force = reapply today's wallpaper)"
+    echo "  mode screen|original|portrait1080   切换画质模式（下次更新生效） | Change quality mode (takes effect on the next update)"
+    echo "  log [n]                        查看模块日志（默认 30 行） | Show the module log (default: 30 lines)"
+    echo "  enable | disable               启用/停用守护与自动补更 | Enable/disable the daemon and catch-up"
+    echo "  restart                        重启守护进程 | Restart the daemon"
+    echo "  carousel off|on                小米 MIUI/HyperOS：停用/恢复「锁屏画报」 | Xiaomi MIUI/HyperOS: disable/enable the lock screen carousel"
+    echo "  selftest                       自检 | Run the self-test"
 }
 
 cmd="$1"
@@ -36,9 +36,9 @@ case "$cmd" in
     update)
         force="$1"
         if [ "$force" = "force" ]; then
-            echo "强制更新中…"
+            echo "强制更新中… | Forced update in progress…"
         else
-            echo "更新中…"
+            echo "更新中… | Update in progress…"
         fi
         bingwall_trigger_update "$force"
         bingwall_sleep 2
@@ -55,7 +55,7 @@ case "$cmd" in
                 bingwall_log "cli: mode=${m}"
                 ;;
             *)
-                echo "用法: bingwall.sh mode screen|original|portrait1080"
+                echo "用法: bingwall.sh mode screen|original|portrait1080 | Usage: bingwall.sh mode screen|original|portrait1080"
                 exit 2
                 ;;
         esac
@@ -72,21 +72,21 @@ case "$cmd" in
         bingwall_restart_daemon
         bingwall_start_watchdog
         bingwall_schedule_app
-        echo "已启用（守护进程已重启）"
+        echo "已启用（守护进程已重启） | Enabled (daemon restarted)"
         ;;
     disable)
         bingwall_cfg_set ENABLED 0
         # stop the watchdog first so it cannot restart the daemon mid-kill
         bingwall_kill_pat "bingwall/scripts/watchdog.sh"
         bingwall_kill_pat "bingwall/scripts/daemon.sh"
-        echo "已停用（App 的 0 点定时闹钟仍保持；如需彻底停用请禁用整个模块）"
+        echo "已停用（App 的 0 点定时闹钟仍保持；如需彻底停用请禁用整个模块） | Disabled (the app's 00:00 alarm remains; disable the whole module to stop everything)"
         ;;
     restart)
         if bingwall_restart_daemon; then
             bingwall_start_watchdog
-            echo "守护进程已重启"
+            echo "守护进程已重启 | Daemon restarted"
         else
-            echo "重启失败，见日志：$BING_LOG"
+            echo "重启失败，见日志：$BING_LOG | Restart failed; see the log: $BING_LOG"
         fi
         ;;
     carousel)
@@ -98,27 +98,27 @@ case "$cmd" in
                 for pkg in com.miui.android.fashiongallery com.mfashiongallery.emag; do
                     if /system/bin/pm path "$pkg" >/dev/null 2>&1; then
                         /system/bin/pm disable-user --user 0 "$pkg" >/dev/null 2>&1 &&
-                            { echo "已停用锁屏画报: $pkg"; n=$((n + 1)); } ||
-                            echo "停用失败: $pkg"
+                            { echo "已停用锁屏画报: $pkg | Lock screen carousel disabled: $pkg"; n=$((n + 1)); } ||
+                            echo "停用失败: $pkg | Failed to disable: $pkg"
                     fi
                 done
-                [ "$n" = "0" ] && echo "未找到锁屏画报包（可能已停用或本机无此功能）"
+                [ "$n" = "0" ] && echo "未找到锁屏画报包（可能已停用或本机无此功能） | Lock screen carousel package not found (already disabled or unavailable on this device)"
                 bingwall_log "cli: carousel off ($n package(s))"
-                echo "提示：不要停用 com.miui.miwallpaper，否则锁屏壁纸功能会异常。"
+                echo "提示：不要停用 com.miui.miwallpaper，否则锁屏壁纸功能会异常。 | Tip: do not disable com.miui.miwallpaper, or lock screen wallpapers may stop working."
                 ;;
             on)
                 for pkg in com.miui.android.fashiongallery com.mfashiongallery.emag; do
-                    /system/bin/pm enable --user 0 "$pkg" >/dev/null 2>&1 && echo "已恢复: $pkg"
+                    /system/bin/pm enable --user 0 "$pkg" >/dev/null 2>&1 && echo "已恢复: $pkg | Restored: $pkg"
                 done
                 bingwall_log "cli: carousel on"
                 ;;
             *)
-                echo "用法: bingwall.sh carousel off|on   （仅小米 MIUI/HyperOS）"
+                echo "用法: bingwall.sh carousel off|on   （仅小米 MIUI/HyperOS） | Usage: bingwall.sh carousel off|on   (Xiaomi MIUI/HyperOS only)"
                 ;;
         esac
         ;;
     selftest)
-        echo "== BingWall 自检 =="
+        echo "== BingWall 自检 / Self-test =="
         ok=0
         bad=0
         chk() {
@@ -132,51 +132,51 @@ case "$cmd" in
             fi
         }
         bingwall_app_installed
-        chk "App 已安装 (com.bingwall)" $?
+        chk "App 已安装 (com.bingwall) | App installed (com.bingwall)" $?
         av=$(bingwall_app_version)
         [ -n "$av" ]
-        chk "App 版本号可读: ${av:-无}" $?
+        chk "App 版本号可读: ${av:-无} | App version readable: ${av:-none}" $?
         st=$(bingwall_provider_call status)
         echo "$st" | grep -q 'ok=true'
-        chk "App ContentProvider 可访问" $?
+        chk "App ContentProvider 可访问 | App ContentProvider accessible" $?
         nexttxt=$(echo "$st" | grep -o 'nextAlarmText=[^,}]*' | head -n 1 | cut -d= -f2-)
         case "$nexttxt" in
-            *" 00:00:"*) chk "0 点定时闹钟已设置: $nexttxt" 0 ;;
-            *) chk "0 点定时闹钟未设置: ${nexttxt:-无}" 1 ;;
+            *" 00:00:"*) chk "0 点定时闹钟已设置: $nexttxt | 00:00 alarm scheduled: $nexttxt" 0 ;;
+            *) chk "0 点定时闹钟未设置: ${nexttxt:-无} | 00:00 alarm not scheduled: ${nexttxt:-none}" 1 ;;
         esac
         dumpsys deviceidle whitelist 2>/dev/null | grep -q "$BING_PKG"
-        chk "已在电池优化(Doze)白名单中" $?
+        chk "已在电池优化(Doze)白名单中 | In the battery optimisation (Doze) whitelist" $?
         a=$(cmd appops get "$BING_PKG" SCHEDULE_EXACT_ALARM 2>/dev/null)
         case "$a" in
-            *allow*) chk "精确闹钟 appop = allow" 0 ;;
-            '') chk "精确闹钟 appop（系统<12 无需）" 0 ;;
-            *) chk "精确闹钟 appop: $a" 1 ;;
+            *allow*) chk "精确闹钟 appop = allow | Exact alarm appop = allow" 0 ;;
+            '') chk "精确闹钟 appop（系统<12 无需） | Exact alarm appop (not required on Android < 12)" 0 ;;
+            *) chk "精确闹钟 appop: $a | Exact alarm appop: $a" 1 ;;
         esac
         bingwall_screen_on
         s=$?
         if [ "$s" = "0" ]; then
-            echo "  [INFO] 当前点亮屏（可触发亮屏补更）"
+            echo "  [INFO] 当前点亮屏（可触发亮屏补更） | Screen is on (screen-on catch-up can run)"
         else
-            echo "  [INFO] 当前熄屏"
+            echo "  [INFO] 当前熄屏 | Screen is off"
         fi
         applied=$(bingwall_state_get appliedDate)
         today=$(bingwall_today)
         if [ "$applied" = "$today" ]; then
-            echo "  [INFO] 今日壁纸已更新 ($applied)"
+            echo "  [INFO] 今日壁纸已更新 ($applied) | Today's wallpaper is updated"
         else
-            echo "  [INFO] 今日壁纸尚未更新（最后成功: ${applied:-无}），守护会在 0 点窗口/亮屏时补更"
+            echo "  [INFO] 今日壁纸尚未更新（最后成功: ${applied:-无}），守护会在 0 点窗口/亮屏时补更 | Today's wallpaper is not updated (last success: ${applied:-none}); the daemon will catch up during the 00:00 window or when the screen turns on"
         fi
         bingwall_daemon_alive >/dev/null 2>&1
-        chk "守护进程运行中" $?
-        echo "  [INFO] 模块日志: $BING_LOG"
-        echo "  [INFO] 结果: OK=$ok FAIL=$bad"
+        chk "守护进程运行中 | Daemon process is running" $?
+        echo "  [INFO] 模块日志: $BING_LOG | Module log: $BING_LOG"
+        echo "  [INFO] 结果: OK=$ok FAIL=$bad | Result: OK=$ok FAIL=$bad"
         [ "$bad" = "0" ] || exit 1
         ;;
     ''|-h|--help|help)
         usage
         ;;
     *)
-        echo "未知命令: $cmd"
+        echo "未知命令: $cmd | Unknown command: $cmd"
         usage
         exit 2
         ;;

@@ -6,6 +6,7 @@
 package com.bingwall
 
 import android.graphics.Bitmap
+import androidx.annotation.StringRes
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -98,6 +99,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -112,10 +115,10 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private enum class Destination(val label: String, val icon: ImageVector) {
-    HOME("主页", Icons.Filled.Home),
-    MANUAL("手动壁纸", Icons.AutoMirrored.Filled.List),
-    SETTINGS("设置", Icons.Filled.Settings),
+private enum class Destination(@StringRes val labelRes: Int, val icon: ImageVector) {
+    HOME(R.string.nav_home, Icons.Filled.Home),
+    MANUAL(R.string.nav_manual, Icons.AutoMirrored.Filled.List),
+    SETTINGS(R.string.nav_settings, Icons.Filled.Settings),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -279,6 +282,7 @@ fun BingWallApp() {
                                 Destination.MANUAL -> ManualScreen(
                                     manual = ui.manual,
                                     qualityMode = ui.home.qualityMode,
+                                    qualityOptions = controller.qualityOptions,
                                     onQuality = { mode -> controller.setQuality(mode) },
                                     onToggle = { date -> controller.toggleSelection(date) },
                                     onSelectAll = {
@@ -307,6 +311,13 @@ fun BingWallApp() {
                                     onDailyTarget = { controller.setDailyTarget(it) },
                                     onAutoCache = { controller.setAutoCache(it) },
                                     onPredictiveBack = { controller.setPredictiveBack(it) },
+                                    onLanguage = { language ->
+                                        if (Config.get(context).language() != language) {
+                                            Config.get(context).setLanguage(language)
+                                            controller.onLanguageChanged()
+                                            activity.recreate()
+                                        }
+                                    },
                                     onExitManualMode = { showExitManualConfirm = true },
                                 )
                             }
@@ -375,16 +386,16 @@ fun BingWallApp() {
                 batteryUnlimited = permissions.batteryUnlimited,
                 onOpenAutoStart = {
                     if (BackgroundPermissionChecker.openAutoStartSettings(context)) {
-                        scope.launch { snackbarHostState.showSnackbar("已打开系统自启动设置") }
+                        scope.launch { snackbarHostState.showSnackbar(L10n.get(context, R.string.toast_autostart_opened)) }
                     } else {
-                        scope.launch { snackbarHostState.showSnackbar("没有找到自启动设置入口") }
+                        scope.launch { snackbarHostState.showSnackbar(L10n.get(context, R.string.toast_autostart_entry_not_found)) }
                     }
                 },
                 onOpenBattery = {
                     if (BackgroundPermissionChecker.openBatterySettings(context)) {
-                        scope.launch { snackbarHostState.showSnackbar("已打开电池优化设置") }
+                        scope.launch { snackbarHostState.showSnackbar(L10n.get(context, R.string.toast_battery_opened)) }
                     } else {
-                        scope.launch { snackbarHostState.showSnackbar("没有找到电池优化设置入口") }
+                        scope.launch { snackbarHostState.showSnackbar(L10n.get(context, R.string.toast_battery_entry_not_found)) }
                     }
                 },
                 onDismiss = { showPermissionDialog = false },
@@ -395,21 +406,23 @@ fun BingWallApp() {
         if (showDeleteConfirm) {
             AlertDialog(
                 onDismissRequest = { showDeleteConfirm = false },
-                title = { Text("删除缓存") },
+                title = { Text(stringResource(R.string.action_delete_cache)) },
                 text = {
                     Text(
-                        "确定删除已选 ${ui.manual.selectedDates.size} 张壁纸的全部画质缓存？" +
-                            "删除后会同时从主屏/锁屏手动选择中移除，且无法撤销。",
+                        stringResource(
+                            R.string.delete_cache_message,
+                            ui.manual.selectedDates.size,
+                        ),
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = {
                         showDeleteConfirm = false
                         controller.deleteSelected()
-                    }) { Text("删除") }
+                    }) { Text(stringResource(R.string.action_delete)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showDeleteConfirm = false }) { Text("取消") }
+                    TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.action_cancel)) }
                 },
             )
         }
@@ -417,21 +430,20 @@ fun BingWallApp() {
         if (showExitManualConfirm) {
             AlertDialog(
                 onDismissRequest = { showExitManualConfirm = false },
-                title = { Text("恢复自动更新") },
+                title = { Text(stringResource(R.string.action_restore_auto)) },
                 text = {
                     Text(
-                        "这会关闭手动模式、清空当前手动选择，并立即把壁纸恢复为今天的必应图，" +
-                            "之后恢复每日 0 点自动更新。确定继续？",
+                        stringResource(R.string.exit_manual_message),
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = {
                         showExitManualConfirm = false
                         controller.exitManualMode()
-                    }) { Text("确定") }
+                    }) { Text(stringResource(R.string.action_ok)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showExitManualConfirm = false }) { Text("取消") }
+                    TextButton(onClick = { showExitManualConfirm = false }) { Text(stringResource(R.string.action_cancel)) }
                 },
             )
         }
@@ -477,7 +489,7 @@ private fun AppNavigationRail(
                 selected = destination == item,
                 onClick = { onDestination(item) },
                 icon = { Icon(item.icon, contentDescription = null) },
-                label = { Text(item.label) },
+                label = { Text(stringResource(item.labelRes)) },
             )
         }
     }
@@ -494,7 +506,7 @@ private fun AppBottomBar(
                 selected = destination == item,
                 onClick = { onDestination(item) },
                 icon = { Icon(item.icon, contentDescription = null) },
-                label = { Text(item.label) },
+                label = { Text(stringResource(item.labelRes)) },
             )
         }
     }
@@ -523,7 +535,7 @@ private fun HomeScreen(
     ) {
         item {
             Text(
-                "主页",
+                stringResource(R.string.nav_home),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -539,9 +551,9 @@ private fun HomeScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricCard("下次更新", home.nextAlarmText, Modifier.weight(1f))
-                MetricCard("画质", home.qualityLabel, Modifier.weight(1f))
-                MetricCard("自动缓存", if (home.autoCache) "开启" else "关闭", Modifier.weight(1f))
+                MetricCard(stringResource(R.string.metric_next_update), home.nextAlarmText, Modifier.weight(1f))
+                MetricCard(stringResource(R.string.metric_quality), home.qualityLabel, Modifier.weight(1f))
+                MetricCard(stringResource(R.string.metric_auto_cache), if (home.autoCache) stringResource(R.string.switch_on) else stringResource(R.string.switch_off), Modifier.weight(1f))
             }
         }
         item {
@@ -557,11 +569,11 @@ private fun HomeScreen(
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("正在更新…")
+                    Text(stringResource(R.string.action_updating))
                 } else {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("立即更新壁纸")
+                    Text(stringResource(R.string.action_update_now))
                 }
             }
         }
@@ -575,34 +587,34 @@ private fun HomeScreen(
                     modifier = Modifier.weight(1f).height(52.dp),
                     shape = RoundedCornerShape(16.dp),
                 ) {
-                    Text("手动选择")
+                    Text(stringResource(R.string.action_choose_wallpaper))
                 }
                 OutlinedButton(
                     onClick = onChangeQuality,
                     modifier = Modifier.weight(1f).height(52.dp),
                     shape = RoundedCornerShape(16.dp),
                 ) {
-                    Text("切换画质")
+                    Text(stringResource(R.string.action_change_quality))
                 }
             }
         }
         item {
-            SectionCard(title = "当前状态") {
-                InfoLine("已缓存壁纸", "${home.cachedCount} 张")
+            SectionCard(title = stringResource(R.string.section_current_status)) {
+                InfoLine(stringResource(R.string.label_cached_wallpapers), stringResource(R.string.cached_count_value, home.cachedCount))
                 HorizontalDivider(Modifier.padding(vertical = 10.dp))
-                InfoLine("最近结果", home.lastResult)
+                InfoLine(stringResource(R.string.label_latest_result), home.lastResult)
                 HorizontalDivider(Modifier.padding(vertical = 10.dp))
-                InfoLine("每日应用位置", home.dailyTarget)
+                InfoLine(stringResource(R.string.label_daily_target), home.dailyTarget)
                 if (home.manualMode) {
                     HorizontalDivider(Modifier.padding(vertical = 10.dp))
-                    InfoLine("手动壁纸", "${home.manualCount} 张 · 随机轮换")
+                    InfoLine(stringResource(R.string.label_manual_wallpapers), pluralStringResource(R.plurals.manual_rotation_count, home.manualCount, home.manualCount))
                 }
             }
         }
         item {
-            SectionCard(title = "自动更新") {
+            SectionCard(title = stringResource(R.string.section_auto_update)) {
                 Text(
-                    "每天 0 点自动应用必应每日壁纸；手动选择后会按设定间隔随机切换。",
+                    stringResource(R.string.home_auto_update_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -653,21 +665,21 @@ private fun HeroCard(
                     shape = RoundedCornerShape(50),
                 ) {
                     Text(
-                        "今日壁纸",
+                        stringResource(R.string.hero_today_wallpaper),
                         color = Color.White,
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                 }
                 Text(
-                    dateText.ifBlank { "等待更新" },
+                    if (dateText.isBlank()) stringResource(R.string.hero_waiting) else dateText,
                     color = Color.White.copy(alpha = 0.88f),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
             Column {
                 Text(
-                    title.ifBlank { "必应每日壁纸" },
+                    if (title.isBlank()) stringResource(R.string.app_title) else title,
                     color = Color.White,
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -815,6 +827,7 @@ private fun InfoLine(label: String, value: String) {
 private fun ManualScreen(
     manual: ManualUi,
     qualityMode: String,
+    qualityOptions: List<QualityOption>,
     onQuality: (String) -> Unit,
     onToggle: (String) -> Unit,
     onSelectAll: () -> Unit,
@@ -836,15 +849,23 @@ private fun ManualScreen(
                 ) {
                     Column {
                         Text(
-                            "手动选择",
+                            stringResource(R.string.page_manual_title),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
                             when {
-                                manual.loading -> "正在获取必应历史…"
-                                manual.error != null -> "获取失败：${manual.error}；已显示本地记录，共 ${manual.entries.size} 张"
-                                else -> "共 ${manual.entries.size} 张（其中已缓存 ${manual.cachedCount} 张）"
+                                manual.loading -> stringResource(R.string.manual_fetching)
+                                manual.error != null -> stringResource(
+                                    R.string.manual_load_error,
+                                    manual.error,
+                                    manual.entries.size,
+                                )
+                                else -> stringResource(
+                                    R.string.manual_total,
+                                    manual.entries.size,
+                                    manual.cachedCount,
+                                )
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -853,9 +874,9 @@ private fun ManualScreen(
                     TextButton(onClick = onSelectAll) {
                         Text(
                             when {
-                                manual.selectedDates.isEmpty() -> "全选"
-                                manual.selectedDates.size == manual.entries.size && manual.entries.isNotEmpty() -> "取消全选"
-                                else -> "取消多选"
+                                manual.selectedDates.isEmpty() -> stringResource(R.string.action_select_all)
+                                manual.selectedDates.size == manual.entries.size && manual.entries.isNotEmpty() -> stringResource(R.string.action_deselect_all)
+                                else -> stringResource(R.string.action_clear_selection)
                             },
                         )
                     }
@@ -866,11 +887,11 @@ private fun ManualScreen(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    AppControllerQualityOptions.forEach { option ->
+                    qualityOptions.forEach { option ->
                         FilterChip(
                             selected = qualityMode == option.mode,
                             onClick = { onQuality(option.mode) },
-                            label = { Text(option.label) },
+                            label = { Text(stringResource(option.labelRes)) },
                         )
                     }
                 }
@@ -878,7 +899,7 @@ private fun ManualScreen(
             if (manual.entries.isEmpty()) {
                 item {
                     Text(
-                        if (manual.loading) "正在加载，请稍候…" else "没有可用的壁纸记录",
+                        if (manual.loading) stringResource(R.string.manual_loading_wait) else stringResource(R.string.manual_no_records),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 24.dp),
@@ -935,7 +956,7 @@ private fun WallpaperRow(
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    entry.safeTitle(),
+                    L10n.wallpaperTitle(LocalContext.current, entry),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -943,7 +964,7 @@ private fun WallpaperRow(
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    "${entry.dateText()} · ${formatBytes(entry.cacheBytes)}",
+                    "${entry.dateText()} · ${cacheSizeText(entry.cacheBytes)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -957,14 +978,14 @@ private fun WallpaperRow(
                             tint = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            "已缓存",
+                            stringResource(R.string.label_cached),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(start = 4.dp),
                         )
                     } else {
                         Text(
-                            "未缓存",
+                            stringResource(R.string.label_not_cached),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -999,12 +1020,12 @@ private fun SelectedActionBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "已选 $count 张",
+                    stringResource(R.string.selected_count, count),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Filled.Delete, contentDescription = "删除缓存")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete_cache))
                 }
             }
             Row(
@@ -1016,14 +1037,14 @@ private fun SelectedActionBar(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp),
                 ) {
-                    Text("缓存全部画质")
+                    Text(stringResource(R.string.action_cache_all))
                 }
                 Button(
                     onClick = onApply,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp),
                 ) {
-                    Text("应用")
+                    Text(stringResource(R.string.action_apply))
                 }
             }
         }
@@ -1041,6 +1062,7 @@ private fun SettingsScreen(
     onDailyTarget: (Int) -> Unit,
     onAutoCache: (Boolean) -> Unit,
     onPredictiveBack: (Boolean) -> Unit,
+    onLanguage: (String) -> Unit,
     onExitManualMode: () -> Unit,
 ) {
     LazyColumn(
@@ -1050,13 +1072,13 @@ private fun SettingsScreen(
     ) {
         item {
             Text(
-                "设置",
+                stringResource(R.string.nav_settings),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
             )
         }
         item {
-            SectionCard(title = "每日壁纸的应用") {
+            SectionCard(title = stringResource(R.string.settings_section_daily_target)) {
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1065,46 +1087,67 @@ private fun SettingsScreen(
                         FilterChip(
                             selected = settings.dailyTargetValue == option.target,
                             onClick = { onDailyTarget(option.target) },
-                            label = { Text(option.label) },
+                            label = { Text(stringResource(option.labelRes)) },
                         )
                     }
                 }
             }
         }
         item {
-            SectionCard(title = "自动缓存") {
+            SectionCard(title = stringResource(R.string.settings_section_auto_cache)) {
                 SettingSwitchRow(
-                    title = "安装/升级与每日更新后自动缓存",
-                    subtitle = "自动下载当前壁纸全部三画质并保存名称",
+                    title = stringResource(R.string.settings_auto_cache_title),
+                    subtitle = stringResource(R.string.settings_auto_cache_subtitle),
                     checked = settings.autoCache,
                     onCheckedChange = onAutoCache,
                 )
             }
         }
         item {
-            SectionCard(title = "返回动画") {
+            SectionCard(title = stringResource(R.string.settings_section_back)) {
                 SettingSwitchRow(
-                    title = "预测式返回动画",
-                    subtitle = "返回上一页时内容跟随手势；关闭后使用普通返回",
+                    title = stringResource(R.string.settings_predictive_title),
+                    subtitle = stringResource(R.string.settings_predictive_subtitle),
                     checked = settings.predictiveBack,
                     onCheckedChange = onPredictiveBack,
                 )
             }
         }
         item {
-            SectionCard(title = "壁纸模式") {
-                SettingInfoRow("当前模式", if (manualMode) "手动选择 · 随机轮换" else "每日自动更新")
-                if (manualMode) {
-                    Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = onExitManualMode) {
-                        Text("恢复自动更新")
+            SectionCard(title = stringResource(R.string.settings_section_language)) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val languageOptions = listOf(
+                        Config.LANGUAGE_SYSTEM to R.string.language_follow_system,
+                        Config.LANGUAGE_ZH to R.string.language_chinese,
+                        Config.LANGUAGE_EN to R.string.language_english,
+                    )
+                    languageOptions.forEach { (value, labelRes) ->
+                        FilterChip(
+                            selected = settings.language == value,
+                            onClick = { onLanguage(value) },
+                            label = { Text(stringResource(labelRes)) },
+                        )
                     }
                 }
             }
         }
         item {
-            SectionCard(title = "后台权限") {
-                SettingInfoRow("自启动", permissions.autoStart.state.label)
+            SectionCard(title = stringResource(R.string.settings_section_mode)) {
+                SettingInfoRow(stringResource(R.string.settings_current_mode), if (manualMode) stringResource(R.string.settings_mode_manual) else stringResource(R.string.settings_mode_daily))
+                if (manualMode) {
+                    Spacer(Modifier.height(8.dp))
+                    TextButton(onClick = onExitManualMode) {
+                        Text(stringResource(R.string.action_restore_auto))
+                    }
+                }
+            }
+        }
+        item {
+            SectionCard(title = stringResource(R.string.settings_section_permissions)) {
+                SettingInfoRow(stringResource(R.string.autostart), stringResource(permissions.autoStart.state.labelRes))
                 Text(
                     permissions.autoStart.detail,
                     style = MaterialTheme.typography.bodySmall,
@@ -1113,28 +1156,32 @@ private fun SettingsScreen(
                 )
                 HorizontalDivider(Modifier.padding(vertical = 10.dp))
                 SettingInfoRow(
-                    "电池使用",
-                    if (permissions.batteryUnlimited) "无限制" else "未设置",
+                    stringResource(R.string.battery_usage),
+                    if (permissions.batteryUnlimited) {
+                        stringResource(R.string.battery_unrestricted)
+                    } else {
+                        stringResource(R.string.battery_not_set)
+                    },
                 )
                 Spacer(Modifier.height(8.dp))
                 Row {
-                    TextButton(onClick = onRefreshPermissions) { Text("重新检测") }
-                    TextButton(onClick = onOpenPermissionDialog) { Text("去系统设置") }
+                    TextButton(onClick = onRefreshPermissions) { Text(stringResource(R.string.action_recheck)) }
+                    TextButton(onClick = onOpenPermissionDialog) { Text(stringResource(R.string.action_open_system_settings)) }
                 }
             }
         }
         item {
-            SectionCard(title = "关于") {
-                SettingInfoRow("应用", "bingwall")
+            SectionCard(title = stringResource(R.string.settings_section_about)) {
+                SettingInfoRow(stringResource(R.string.settings_about_app), "bingwall")
                 HorizontalDivider(Modifier.padding(vertical = 10.dp))
-                SettingInfoRow("设计语言", "Material 3 · Expressive")
+                SettingInfoRow(stringResource(R.string.settings_about_design), "Material 3 · Expressive")
                 HorizontalDivider(Modifier.padding(vertical = 10.dp))
-                SettingInfoRow("版本", "2.0.0")
+                SettingInfoRow(stringResource(R.string.settings_about_version), stringResource(R.string.settings_about_version_value))
             }
         }
         item {
             Text(
-                "权限检测和系统设置跳转是真实行为；每日更新、手动应用和缓存均为真实功能。",
+                stringResource(R.string.settings_about_footnote),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1185,7 +1232,7 @@ private fun QualityDialog(
     var choice by remember { mutableStateOf(options.firstOrNull { it.mode == initial } ?: options.first()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("切换画质") },
+        title = { Text(stringResource(R.string.action_change_quality)) },
         text = {
             Column {
                 options.forEach { option ->
@@ -1197,13 +1244,13 @@ private fun QualityDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = choice.mode == option.mode, onClick = { choice = option })
-                        Text(option.label)
+                        Text(stringResource(option.labelRes))
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(choice) }) { Text("确定") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = { onConfirm(choice) }) { Text(stringResource(R.string.action_ok)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -1217,7 +1264,7 @@ private fun TargetDialog(
     var choice by remember { mutableStateOf(options.firstOrNull { it.target == initial } ?: options.last()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("应用位置") },
+        title = { Text(stringResource(R.string.target_dialog_title)) },
         text = {
             Column {
                 options.forEach { option ->
@@ -1229,13 +1276,13 @@ private fun TargetDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = choice.target == option.target, onClick = { choice = option })
-                        Text(option.label)
+                        Text(stringResource(option.labelRes))
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(choice) }) { Text("下一步") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = { onConfirm(choice) }) { Text(stringResource(R.string.action_next)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -1248,11 +1295,11 @@ private fun IntervalDialog(
     var minutes by remember { mutableStateOf(initialMinutes.coerceIn(1, 1440)) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("轮换间隔") },
+        title = { Text(stringResource(R.string.interval_dialog_title)) },
         text = {
             Column {
                 Text(
-                    "应用后会每隔 ${minutesText(minutes)} 随机切换一张",
+                    stringResource(R.string.interval_dialog_message, L10n.minutesText(LocalContext.current, minutes)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Slider(
@@ -1264,13 +1311,13 @@ private fun IntervalDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("1 分钟", style = MaterialTheme.typography.labelSmall)
-                    Text("24 小时", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.interval_min_label), style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.interval_max_label), style = MaterialTheme.typography.labelSmall)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(minutes) }) { Text("应用") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = { onConfirm(minutes) }) { Text(stringResource(R.string.action_apply)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -1288,46 +1335,47 @@ private fun PermissionSetupDialog(
         autoStartState == AutoStartState.NOT_REQUIRED
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("允许 bingwall 后台运行") },
+        title = { Text(stringResource(R.string.permission_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
-                    "为了保证每日壁纸按时更新，需要开启以下权限。",
+                    stringResource(R.string.permission_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 PermissionActionRow(
-                    title = "自启动",
+                    title = stringResource(R.string.autostart),
                     description = if (autoStartState == AutoStartState.NOT_REQUIRED) {
-                        "未找到自启动设置入口，按类原生系统处理，只需要电池无限制"
+                        stringResource(R.string.permission_autostart_desc_not_required)
                     } else {
-                        "允许应用开机或后台自动启动"
+                        stringResource(R.string.permission_autostart_desc)
                     },
-                    detail = if (autoStartGranted) null else "检测：$autoStartDetail",
+                    detail = if (autoStartGranted) null else stringResource(R.string.permission_detected, autoStartDetail),
                     granted = autoStartGranted,
-                    grantedLabel = if (autoStartState == AutoStartState.NOT_REQUIRED) "不需要" else "已允许",
+                    grantedLabel = if (autoStartState == AutoStartState.NOT_REQUIRED) stringResource(R.string.action_required_not) else stringResource(R.string.action_granted),
                     actionLabel = when (autoStartState) {
-                        AutoStartState.UNKNOWN -> "去检查"
-                        AutoStartState.NOT_REQUIRED -> "不需要"
-                        else -> "去开启"
+                        AutoStartState.UNKNOWN -> stringResource(R.string.action_check)
+                        AutoStartState.NOT_REQUIRED -> stringResource(R.string.action_required_not)
+                        else -> stringResource(R.string.action_enable)
                     },
                     onAction = onOpenAutoStart,
                 )
                 HorizontalDivider()
                 PermissionActionRow(
-                    title = "电池使用不受限制",
-                    description = "避免系统在后台冻结壁纸更新",
+                    title = stringResource(R.string.permission_battery_title),
+                    description = stringResource(R.string.permission_battery_desc),
                     granted = batteryUnlimited,
-                    actionLabel = "去设置",
+                    grantedLabel = stringResource(R.string.action_granted),
+                    actionLabel = stringResource(R.string.action_open_settings),
                     onAction = onOpenBattery,
                 )
             }
         },
         confirmButton = {
             Row {
-                TextButton(onClick = onNeverAsk) { Text("不再提示") }
+                TextButton(onClick = onNeverAsk) { Text(stringResource(R.string.action_never_ask)) }
                 TextButton(onClick = onDismiss) {
-                    Text(if (autoStartGranted && batteryUnlimited) "完成" else "稍后")
+                    Text(if (autoStartGranted && batteryUnlimited) stringResource(R.string.action_done) else stringResource(R.string.action_later))
                 }
             }
         },
@@ -1341,7 +1389,7 @@ private fun PermissionActionRow(
     detail: String? = null,
     granted: Boolean,
     actionLabel: String,
-    grantedLabel: String = "已允许",
+    grantedLabel: String,
     onAction: () -> Unit,
 ) {
     Row(
@@ -1377,27 +1425,12 @@ private fun PermissionActionRow(
     }
 }
 
-private val AppControllerQualityOptions: List<QualityOption>
-    get() = listOf(
-        QualityOption("填满屏幕", Config.MODE_SCREEN),
-        QualityOption("横版原图", Config.MODE_ORIGINAL),
-        QualityOption("竖版 1080", Config.MODE_PORTRAIT),
-    )
-
-private fun formatBytes(bytes: Long): String {
+@Composable
+private fun cacheSizeText(bytes: Long): String {
+    if (bytes <= 0L) return stringResource(R.string.label_not_cached)
     return when {
-        bytes <= 0L -> "未缓存"
         bytes >= 1024L * 1024L -> String.format(Locale.US, "%.2f MB", bytes / 1024.0 / 1024.0)
         bytes >= 1024L -> String.format(Locale.US, "%.0f KB", bytes / 1024.0)
         else -> "$bytes B"
-    }
-}
-
-private fun minutesText(minutes: Int): String {
-    val m = minutes.coerceIn(1, 1440)
-    return when {
-        m % 1440 == 0 -> "${m / 1440} 天"
-        m % 60 == 0 -> "${m / 60} 小时"
-        else -> "$m 分钟"
     }
 }

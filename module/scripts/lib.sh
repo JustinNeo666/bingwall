@@ -425,54 +425,57 @@ bingwall_print_status() {
     applied=$(bingwall_state_get appliedDate)
     st=$(bingwall_provider_call status)
 
-    echo "模块: BingWall 必应每日壁纸"
-    echo "模块目录: $md"
+    echo "模块: BingWall 必应每日壁纸 | Module: BingWall daily Bing wallpaper"
+    echo "模块目录: $md | Module directory: $md"
     if bingwall_enabled; then
-        echo "守护: 已启用"
+        echo "守护: 已启用 | Daemon: enabled"
     else
-        echo "守护: 已禁用"
+        echo "守护: 已禁用 | Daemon: disabled"
     fi
     if bingwall_daemon_alive >/dev/null 2>&1; then
-        echo "守护进程: 运行中"
+        echo "守护进程: 运行中 | Daemon process: running"
     else
-        echo "守护进程: 未运行"
+        echo "守护进程: 未运行 | Daemon process: not running"
     fi
     if bingwall_app_installed; then
-        echo "App: 已安装 (versionCode $(bingwall_app_version))"
+        appver=$(bingwall_app_version)
+        echo "App: 已安装 (versionCode $appver) | App: installed (versionCode $appver)"
     else
-        echo "App: 未安装"
+        echo "App: 未安装 | App: not installed"
     fi
-    echo "今天: $today"
+    echo "今天: $today | Today: $today"
     if [ "$applied" = "$today" ]; then
-        echo "今日壁纸: 已更新 ($applied)"
+        echo "今日壁纸: 已更新 ($applied) | Today's wallpaper: updated ($applied)"
     else
-        echo "今日壁纸: 未更新 (最后成功: ${applied:-无})"
+        applied_cn="${applied:-无}"
+        applied_en="${applied:-none}"
+        echo "今日壁纸: 未更新 (最后成功: $applied_cn) | Today's wallpaper: not updated (last success: $applied_en)"
     fi
     next=$(echo "$st" | grep -o 'nextAlarmText=[^,}]*' | head -n 1 | cut -d= -f2-)
-    [ -n "$next" ] && echo "下次定时: $next"
+    [ -n "$next" ] && echo "下次定时: $next | Next scheduled: $next"
     mode=$(echo "$st" | grep -o 'mode=[^,}]*' | head -n 1 | cut -d= -f2-)
-    [ -n "$mode" ] && echo "画质模式: $mode"
+    [ -n "$mode" ] && echo "画质模式: $mode | Quality mode: $mode"
     mm=$(bingwall_state_get manual)
     if [ "$mm" = "1" ]; then
-        echo "壁纸模式: 手动选择（固定/随机轮换）"
+        echo "壁纸模式: 手动选择（固定/随机轮换） | Wallpaper mode: manual selection (fixed/random rotation)"
     else
-        echo "壁纸模式: 自动（每日 0 点必应）"
+        echo "壁纸模式: 自动（每日 0 点必应） | Wallpaper mode: automatic (Bing daily at 00:00)"
     fi
     rw=$(echo "$st" | grep -o 'width=[0-9][0-9]*' | head -n 1 | cut -d= -f2-)
     rh=$(echo "$st" | grep -o 'height=[0-9][0-9]*' | head -n 1 | cut -d= -f2-)
-    [ -n "$rw" ] && [ -n "$rh" ] && echo "当前分辨率: ${rw}x${rh}"
+    [ -n "$rw" ] && [ -n "$rh" ] && echo "当前分辨率: ${rw}x${rh} | Current resolution: ${rw}x${rh}"
     err=$(echo "$st" | grep -o 'lastError=[^,}]*' | head -n 1 | cut -d= -f2-)
     case "$err" in
         *"="*) err="" ;;
     esac
-    [ -n "$err" ] && echo "最近错误: $err"
+    [ -n "$err" ] && echo "最近错误: $err | Latest error: $err"
     if echo "$st" | grep -q 'doze'; then
         :
     fi
     b=$(dumpsys deviceidle whitelist 2>/dev/null | grep -c "$BING_PKG")
     case "$b" in
-        ''|0) echo "电池优化白名单: 否（守护会重试）" ;;
-        *) echo "电池优化白名单: 是" ;;
+        ''|0) echo "电池优化白名单: 否（守护会重试） | Battery optimisation whitelist: no (the daemon will retry)" ;;
+        *) echo "电池优化白名单: 是 | Battery optimisation whitelist: yes" ;;
     esac
-    echo "日志: $BING_LOG"
+    echo "日志: $BING_LOG | Log: $BING_LOG"
 }

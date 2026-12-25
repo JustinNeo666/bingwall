@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared -->
+    <string name="app_title">必应每日壁纸</string>
+    <string name="default_wallpaper_title">必应壁纸</string>
+    <string name="cached_wallpaper_placeholder">已缓存壁纸</string>
+    <string name="state_loading">正在加载…</string>
+    <string name="state_no_record">暂无更新记录</string>
+    <string name="state_result_other_language">上次结果以其他语言记录</string>
+    <string name="switch_on">开启</string>
+    <string name="switch_off">关闭</string>
+    <string name="error_unknown">未知错误</string>
+    <string name="device_this">本机</string>
+
+    <!-- Actions -->
+    <string name="action_ok">确定</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_apply">应用</string>
+    <string name="action_delete">删除</string>
+    <string name="action_next">下一步</string>
+    <string name="action_done">完成</string>
+    <string name="action_later">稍后</string>
+    <string name="action_choose_wallpaper">手动选择</string>
+    <string name="action_change_quality">切换画质</string>
+    <string name="action_update_now">立即更新壁纸</string>
+    <string name="action_updating">正在更新…</string>
+    <string name="action_select_all">全选</string>
+    <string name="action_deselect_all">取消全选</string>
+    <string name="action_clear_selection">取消多选</string>
+    <string name="action_cache_all">缓存全部画质</string>
+    <string name="action_delete_cache">删除缓存</string>
+    <string name="action_restore_auto">恢复自动更新</string>
+    <string name="action_recheck">重新检测</string>
+    <string name="action_open_system_settings">去系统设置</string>
+    <string name="action_check">去检查</string>
+    <string name="action_enable">去开启</string>
+    <string name="action_open_settings">去设置</string>
+    <string name="action_never_ask">不再提示</string>
+    <string name="action_required_not">不需要</string>
+    <string name="action_granted">已允许</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">主页</string>
+    <string name="nav_manual">手动壁纸</string>
+    <string name="nav_settings">设置</string>
+    <string name="page_manual_title">手动选择</string>
+
+    <!-- Targets and quality modes -->
+    <string name="target_home">主屏幕</string>
+    <string name="target_lock">锁定屏幕</string>
+    <string name="target_both">主屏幕+锁定屏幕</string>
+    <string name="mode_screen_short">填满屏幕</string>
+    <string name="mode_original_short">横版原图</string>
+    <string name="mode_portrait_short">竖版 1080</string>
+    <string name="mode_screen_detail">填满屏幕（按屏幕比例裁剪）</string>
+    <string name="mode_original_detail">横版原图 3840x2160</string>
+    <string name="mode_portrait_detail">竖版 1080x1920</string>
+
+    <!-- Home -->
+    <string name="metric_next_update">下次更新</string>
+    <string name="metric_quality">画质</string>
+    <string name="metric_auto_cache">自动缓存</string>
+    <string name="section_current_status">当前状态</string>
+    <string name="label_cached_wallpapers">已缓存壁纸</string>
+    <string name="cached_count_value">%1$d 张</string>
+    <string name="label_latest_result">最近结果</string>
+    <string name="label_daily_target">每日应用位置</string>
+    <string name="label_manual_wallpapers">手动壁纸</string>
+    <string name="section_auto_update">自动更新</string>
+    <string name="home_auto_update_desc">每天 0 点自动应用必应每日壁纸；手动选择后会按设定间隔随机切换。</string>
+    <string name="hero_today_wallpaper">今日壁纸</string>
+    <string name="hero_waiting">等待更新</string>
+    <plurals name="manual_rotation_count">
+        <item quantity="one">%1$d 张 · 随机轮换</item>
+        <item quantity="other">%1$d 张 · 随机轮换</item>
+    </plurals>
+
+    <!-- Manual selection -->
+    <string name="manual_fetching">正在获取必应历史…</string>
+    <string name="manual_load_error">获取失败：%1$s；已显示本地记录，共 %2$d 张</string>
+    <string name="manual_total">共 %1$d 张（其中已缓存 %2$d 张）</string>
+    <string name="manual_loading_wait">正在加载，请稍候…</string>
+    <string name="manual_no_records">没有可用的壁纸记录</string>
+    <string name="label_cached">已缓存</string>
+    <string name="label_not_cached">未缓存</string>
+    <string name="selected_count">已选 %1$d 张</string>
+    <string name="delete_cache_message">确定删除已选 %1$d 张壁纸的全部画质缓存？删除后会同时从主屏/锁屏手动选择中移除，且无法撤销。</string>
+    <string name="exit_manual_message">这会关闭手动模式、清空当前手动选择，并立即把壁纸恢复为今天的必应图，之后恢复每日 0 点自动更新。确定继续？</string>
+    <string name="interval_dialog_title">轮换间隔</string>
+    <string name="interval_dialog_message">应用后会每隔 %1$s 随机切换一张</string>
+    <string name="interval_min_label">1 分钟</string>
+    <string name="interval_max_label">24 小时</string>
+    <string name="target_dialog_title">应用位置</string>
+
+    <!-- Permissions -->
+    <string name="permission_title">允许 bingwall 后台运行</string>
+    <string name="permission_intro">为了保证每日壁纸按时更新，需要开启以下权限。</string>
+    <string name="autostart">自启动</string>
+    <string name="battery_usage">电池使用</string>
+    <string name="battery_unrestricted">无限制</string>
+    <string name="battery_not_set">未设置</string>
+    <string name="permission_autostart_desc_not_required">未找到自启动设置入口，按类原生系统处理，只需要电池无限制</string>
+    <string name="permission_autostart_desc">允许应用开机或后台自动启动</string>
+    <string name="permission_detected">检测：%1$s</string>
+    <string name="permission_battery_title">电池使用不受限制</string>
+    <string name="permission_battery_desc">避免系统在后台冻结壁纸更新</string>
+    <string name="autostart_state_allowed">已允许</string>
+    <string name="autostart_state_denied">未允许</string>
+    <string name="autostart_state_unknown">无法确定</string>
+    <string name="autostart_state_not_required">无自启动入口</string>
+    <string name="autostart_detail_not_required">未找到厂商自启动设置入口，按类原生系统处理；只需电池无限制</string>
+    <string name="autostart_detail_oem_unknown">检测到厂商自启动入口，但当前系统没有统一的自启动读取接口</string>
+    <string name="autostart_detail_no_appops">AppOpsManager 不可用</string>
+    <string name="autostart_detail_no_hyperos">未读到 HyperOS 自启动 AppOps</string>
+    <string name="toast_autostart_opened">已打开系统自启动设置</string>
+    <string name="toast_autostart_entry_not_found">没有找到自启动设置入口</string>
+    <string name="toast_battery_opened">已打开电池优化设置</string>
+    <string name="toast_battery_entry_not_found">没有找到电池优化设置入口</string>
+    <string name="toast_battery_already_unrestricted">电池优化已是「无限制」</string>
+    <string name="toast_battery_set_unrestricted">请在系统设置里把电池改为「无限制」</string>
+    <string name="toast_autostart_page_not_found">未找到自启动页面，请在应用详情页里允许自启动</string>
+
+    <!-- Settings -->
+    <string name="settings_section_daily_target">每日壁纸的应用</string>
+    <string name="settings_section_auto_cache">自动缓存</string>
+    <string name="settings_auto_cache_title">安装/升级与每日更新后自动缓存</string>
+    <string name="settings_auto_cache_subtitle">自动下载当前壁纸全部三画质并保存名称</string>
+    <string name="settings_section_back">返回动画</string>
+    <string name="settings_predictive_title">预测式返回动画</string>
+    <string name="settings_predictive_subtitle">返回上一页时内容跟随手势；关闭后使用普通返回</string>
+    <string name="settings_section_language">语言</string>
+    <string name="language_follow_system">跟随系统</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_english">English</string>
+    <string name="settings_section_mode">壁纸模式</string>
+    <string name="settings_current_mode">当前模式</string>
+    <string name="settings_mode_manual">手动选择 · 随机轮换</string>
+    <string name="settings_mode_daily">每日自动更新</string>
+    <string name="settings_section_permissions">后台权限</string>
+    <string name="settings_section_about">关于</string>
+    <string name="settings_about_app">应用</string>
+    <string name="settings_about_design">设计语言</string>
+    <string name="settings_about_version">版本</string>
+    <string name="settings_about_version_value">2.1.0</string>
+    <string name="settings_about_footnote">权限检测和系统设置跳转是真实行为；每日更新、手动应用和缓存均为真实功能。</string>
+
+    <!-- Controller messages -->
+    <string name="msg_history_load_failed">获取必应历史失败</string>
+    <string name="msg_updating_wallpaper">正在更新壁纸…</string>
+    <string name="msg_changing_quality">正在切换画质并重新应用…</string>
+    <string name="msg_quality_changed_result">画质已切换为 %1$s；%2$s</string>
+    <string name="msg_quality_changed_pending">画质已切换为：%1$s（下次更新生效）</string>
+    <string name="msg_daily_target_set">每日壁纸已设置为：%1$s（下次更新生效）</string>
+    <string name="msg_auto_cache_enabled">已开启自动缓存：安装/升级与每日更新后缓存全部画质</string>
+    <string name="msg_auto_cache_disabled">已关闭自动缓存；手动缓存不受影响</string>
+    <string name="msg_predictive_enabled">已开启预测式返回动画</string>
+    <string name="msg_predictive_disabled">已关闭预测式返回动画</string>
+    <string name="msg_restoring_auto">正在恢复自动更新…</string>
+    <string name="msg_restored_auto">已恢复每日自动更新，并应用了今天的必应壁纸</string>
+    <string name="msg_caching_all">正在缓存全部画质…</string>
+    <string name="msg_cache_failed">缓存失败：%1$s</string>
+    <string name="msg_cache_busy">已有缓存任务在运行，请稍后再试</string>
+    <string name="msg_cache_finished">缓存完成：完整 %1$d 张，部分 %2$d 张，失败 %3$d 张</string>
+    <string name="msg_no_deletable_cache">所选壁纸中没有可删除的旧缓存</string>
+    <string name="msg_deleting_cache">正在删除缓存…</string>
+    <string name="msg_delete_failed">删除失败：%1$s</string>
+    <string name="msg_deleted_cache">已删除 %1$d 张旧壁纸缓存</string>
+    <string name="msg_select_wallpaper_first">请先选择要应用的壁纸</string>
+    <string name="msg_applying_wallpaper">正在应用壁纸…</string>
+    <string name="msg_random_rotation_enabled">已开启随机切换（%1$s）：每 %2$s换一张</string>
+    <string name="msg_manual_applied">已应用手动壁纸（%1$s）：%2$s</string>
+    <string name="msg_apply_failed_auto_kept">应用失败：%1$s；已保持自动更新</string>
+    <string name="msg_catching_up">正在补更今天的壁纸…</string>
+    <string name="msg_no_manual_selection">还没有选择壁纸，请先点「手动选择」</string>
+    <string name="msg_apply_failed">应用失败：%1$s</string>
+    <string name="msg_partial_apply_failed">部分应用失败：%1$s</string>
+    <string name="msg_manual_reapplied">已重新应用手动壁纸</string>
+    <string name="msg_processing">正在处理，请稍候…</string>
+    <string name="msg_operation_failed">操作失败：%1$s</string>
+    <plurals name="duration_days">
+        <item quantity="one">%1$d 天</item>
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d 小时</item>
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d 分钟</item>
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+
+    <!-- Updater -->
+    <string name="updater_prev_running">上一次更新仍在进行，已安排稍后重试</string>
+    <string name="updater_manual_skip">手动模式已开启，跳过自动更新</string>
+    <string name="updater_already_latest">已是最新（%1$s 已更新）</string>
+    <string name="updater_already_today">今天已更新：%1$s</string>
+    <string name="updater_reapplied_cached">已重新应用今日壁纸（本地缓存，无需下载）</string>
+    <string name="updater_fetch_meta_failed">获取必应图片信息失败: %1$s</string>
+    <string name="updater_time_budget">时间预算不足（网络过慢），稍后重试</string>
+    <string name="updater_budget_exceeded">超出本次执行时间预算，稍后重试</string>
+    <string name="updater_image_too_small">图片过小 %1$d bytes</string>
+    <string name="error_invalid_jpeg">不是有效的 JPEG</string>
+    <string name="updater_dimensions_unexpected">尺寸不符合要求 %1$dx%2$d</string>
+    <string name="updater_jpeg_incomplete">JPEG 不完整（缺少结束标记）</string>
+    <string name="updater_time_budget_set">时间预算不足以设置壁纸，稍后重试</string>
+    <string name="updater_bing_not_updated">必应尚未更新今日图片（与昨日相同），稍后自动重试</string>
+    <string name="updater_set_wallpaper_failed">设置壁纸失败: %1$s: %2$s</string>
+    <string name="updater_success">更新成功 %1$s %2$dx%3$d</string>
+    <string name="updater_no_url">没有可用的图片地址</string>
+    <string name="updater_retry_manual_suffix">%1$s（手动模式，不自动重试）</string>
+    <string name="updater_retry_scheduled_suffix">%1$s（第 %2$d 次重试已排程，会一直重试到成功）</string>
+    <string name="updater_refresh_failed_ok">刷新失败（%1$s），今日壁纸已是更新状态（%2$s），不受影响</string>
+    <string name="updater_failed_manual">更新失败：%1$s（手动模式，不自动重试）</string>
+    <string name="updater_failed_retry">更新失败：%1$s（第 %2$d 次重试已排程，会一直重试到成功）</string>
+
+    <!-- Manual wallpaper / low-level errors -->
+    <string name="manual_invalid_entry">无效的壁纸条目</string>
+    <string name="manual_cache_deleted">该壁纸的缓存已删除，无法再下载</string>
+    <string name="manual_applied_result">手动壁纸：%1$s</string>
+    <string name="wallpaper_not_applied">系统未实际应用壁纸（服务返回 0 且壁纸 id 未变化）</string>
+    <string name="http_read_budget">读取超出时间预算</string>
+    <string name="http_download_budget">下载超出时间预算</string>
+    <string name="http_network_budget">网络时间预算已用尽</string>
+    <string name="provider_mode_changed">mode=%1$s（下次更新生效）</string>
+</resources>

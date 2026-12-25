@@ -19,6 +19,7 @@
     </queries>
 
     <application
+        android:name=".BingWallApplication"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"

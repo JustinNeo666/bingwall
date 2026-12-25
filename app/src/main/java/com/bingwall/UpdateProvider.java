@@ -82,7 +82,7 @@ public class UpdateProvider extends ContentProvider {
                 out.putInt("manualLockCount", ManualStore.countLock(ctx));
                 out.putInt("manualPair", cfg.manualPair() ? 1 : 0);
                 out.putInt("dailyTarget", cfg.dailyTarget());
-                out.putString("dailyTargetLabel", Config.targetLabel(cfg.dailyTarget()));
+                out.putString("dailyTargetLabel", Config.targetLabel(ctx, cfg.dailyTarget()));
                 out.putInt("manualInterval", cfg.manualInterval());
             } else if ("schedule".equals(method)) {
                 // Restore the FULL alarm chain for the current mode (auto:
@@ -107,7 +107,7 @@ public class UpdateProvider extends ContentProvider {
                     cfg.setMode(mode);
                     out.putBoolean("ok", true);
                     out.putString("mode", cfg.mode());
-                    out.putString("message", "mode=" + cfg.mode() + "（下次更新生效）");
+                    out.putString("message", L10n.get(ctx, R.string.provider_mode_changed, cfg.mode()));
                 }
             } else if ("tail".equals(method)) {
                 int n = 40;

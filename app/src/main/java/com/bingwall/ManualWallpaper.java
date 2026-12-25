@@ -162,7 +162,7 @@ public final class ManualWallpaper {
     public static void applyEntry(Context context, ManualEntry entry, long deadline, int target)
             throws IOException {
         if (entry == null || entry.startdate == null || entry.startdate.length() == 0) {
-            throw new IOException("无效的壁纸条目");
+            throw new IOException(L10n.get(context, R.string.manual_invalid_entry));
         }
         if (target != Config.TARGET_HOME && target != Config.TARGET_LOCK) {
             target = Config.TARGET_BOTH;
@@ -192,7 +192,7 @@ public final class ManualWallpaper {
             if (downloadError != null) {
                 throw downloadError;
             }
-            throw new IOException("该壁纸的缓存已删除，无法再下载");
+            throw new IOException(L10n.get(context, R.string.manual_cache_deleted));
         }
 
         int[] dim = Jpeg.dimensions(file);
@@ -206,7 +206,7 @@ public final class ManualWallpaper {
                 dim = Jpeg.dimensions(file);
             }
             if (dim == null) {
-                throw new IOException("不是有效的 JPEG");
+                throw new IOException(L10n.get(context, R.string.error_invalid_jpeg));
             }
         }
         saveCachedMeta(context, entry);
@@ -230,7 +230,7 @@ public final class ManualWallpaper {
         st.retryCount = 0;
         st.lastError = "";
         st.manual = 1;
-        st.lastResult = "手动壁纸：" + entry.dateText();
+        st.lastResult = L10n.get(context, R.string.manual_applied_result, entry.dateText());
         st.save(context.getFilesDir());
 
         Config cfg = Config.get(context);
@@ -238,7 +238,7 @@ public final class ManualWallpaper {
         cfg.setManualLastFor(target, entry.startdate);
         copyToLatest(context, file);
         Log.i("ManualWallpaper", "applied " + entry.dateText() + " target="
-                + Config.targetLabel(target) + " | " + outcome.describe());
+                + Config.targetLabel(context, target) + " | " + outcome.describe());
     }
 
     /** Pick a random selected wallpaper for both screens (legacy). */
@@ -293,7 +293,7 @@ public final class ManualWallpaper {
         } else {
             Alarms.scheduleManualRotationRetry(context, target);
         }
-        Log.i("ManualWallpaper", "rotate target=" + Config.targetLabel(target)
+        Log.i("ManualWallpaper", "rotate target=" + Config.targetLabel(context, target)
                 + " " + (ok ? "ok" : "failed"));
         return ok;
     }

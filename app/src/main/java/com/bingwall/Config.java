@@ -32,14 +32,14 @@ public final class Config {
         return new Config(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE));
     }
 
-    public static String targetLabel(int target) {
+    public static String targetLabel(Context context, int target) {
         if (target == TARGET_HOME) {
-            return "主屏幕";
+            return L10n.get(context, R.string.target_home);
         }
         if (target == TARGET_LOCK) {
-            return "锁定屏幕";
+            return L10n.get(context, R.string.target_lock);
         }
-        return "主屏幕+锁定屏幕";
+        return L10n.get(context, R.string.target_both);
     }
 
     public String mode() {
@@ -108,6 +108,10 @@ public final class Config {
     public static final String KEY_AUTO_CACHE_VERSION = "auto_cache_version";
     public static final String KEY_PREDICTIVE_BACK = "predictive_back_enabled";
     public static final String KEY_PERMISSION_PROMPT_DISMISSED = "permission_prompt_dismissed";
+    public static final String KEY_LANGUAGE = "app_language";
+    public static final String LANGUAGE_SYSTEM = "system";
+    public static final String LANGUAGE_ZH = "zh-CN";
+    public static final String LANGUAGE_EN = "en-GB";
 
     /** Automatically pre-cache the current Bing history after an app upgrade. */
     public boolean autoCacheEnabled() {
@@ -143,6 +147,22 @@ public final class Config {
 
     public void setPermissionPromptDismissed(boolean dismissed) {
         prefs.edit().putBoolean(KEY_PERMISSION_PROMPT_DISMISSED, dismissed).apply();
+    }
+
+    /** In-app language preference: system, Simplified Chinese, or British English. */
+    public String language() {
+        String value = prefs.getString(KEY_LANGUAGE, LANGUAGE_SYSTEM);
+        if (!LANGUAGE_SYSTEM.equals(value) && !LANGUAGE_ZH.equals(value) && !LANGUAGE_EN.equals(value)) {
+            return LANGUAGE_SYSTEM;
+        }
+        return value;
+    }
+
+    public void setLanguage(String language) {
+        String value = language == null ? LANGUAGE_SYSTEM : language;
+        if (LANGUAGE_SYSTEM.equals(value) || LANGUAGE_ZH.equals(value) || LANGUAGE_EN.equals(value)) {
+            prefs.edit().putString(KEY_LANGUAGE, value).apply();
+        }
     }
 
     // ---------------------------------------------------------------- manual mode
@@ -255,13 +275,13 @@ public final class Config {
         prefs.edit().putBoolean(KEY_MANUAL_LOCK_MIGRATED, migrated).apply();
     }
 
-    public static String humanMode(String mode) {
+    public static String humanMode(Context context, String mode) {
         if (MODE_ORIGINAL.equals(mode)) {
-            return "横版原图 3840x2160";
+            return L10n.get(context, R.string.mode_original_detail);
         }
         if (MODE_PORTRAIT.equals(mode)) {
-            return "竖版 1080x1920";
+            return L10n.get(context, R.string.mode_portrait_detail);
         }
-        return "填满屏幕（按屏幕比例裁剪）";
+        return L10n.get(context, R.string.mode_screen_detail);
     }
 }

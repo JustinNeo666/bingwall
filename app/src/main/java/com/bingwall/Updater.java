@@ -94,7 +94,7 @@ public final class Updater {
                 }
             } catch (Throwable ignored) {
             }
-            return new Outcome(CODE_RETRY, false, "上一次更新仍在进行，已安排稍后重试");
+            return new Outcome(CODE_RETRY, false, L10n.get(context, R.string.updater_prev_running));
         }
 
         Log.i("Updater", "=== start trigger=" + trigger + " force=" + force + " at " + nowText());
@@ -145,7 +145,7 @@ public final class Updater {
         }
         if (Config.get(context).manualMode()) {
             Log.i("Updater", "manual mode active: automatic Bing refresh skipped");
-            return new Outcome(CODE_ALREADY, true, "手动模式已开启，跳过自动更新");
+            return new Outcome(CODE_ALREADY, true, L10n.get(context, R.string.updater_manual_skip));
         }
         final boolean idle = isDeviceIdle(context);
         if (idle) {
@@ -155,11 +155,11 @@ public final class Updater {
 
         if (!force && today.equals(st.appliedDate)) {
             Log.i("Updater", "already applied today (" + st.appliedDate + "), nothing to do");
-            st.lastResult = "已是最新（" + st.appliedDate + " 已更新）";
+            st.lastResult = L10n.get(context, R.string.updater_already_latest, st.appliedDate);
             st.save(dir);
             Alarms.cancelRetry(context);
             Alarms.cancelNightBackups(context);
-            return new Outcome(CODE_ALREADY, true, "今天已更新：" + st.appliedDate);
+            return new Outcome(CODE_ALREADY, true, L10n.get(context, R.string.updater_already_today, st.appliedDate));
         }
 
         // Force re-apply ("update now" in the App / action button / CLI) while
@@ -183,7 +183,7 @@ public final class Updater {
                         st.lastAttemptAt = now;
                         st.lastError = "";
                         st.retryCount = 0;
-                        st.lastResult = "已重新应用今日壁纸（本地缓存，无需下载）";
+                        st.lastResult = L10n.get(context, R.string.updater_reapplied_cached);
                         st.save(dir);
                         Config.get(context).setLastResult(st.lastResult);
                         Alarms.scheduleAll(context);
@@ -201,13 +201,13 @@ public final class Updater {
             info = Bing.fetchAny(deadline);
         } catch (IOException e) {
             Log.e("Updater", "fetching Bing metadata failed", e);
-            return failLocked(context, dir, "获取必应图片信息失败: " + e.getMessage());
+            return failLocked(context, dir, L10n.get(context, R.string.updater_fetch_meta_failed, e.getMessage()));
         }
         Log.i("Updater", "Bing image urlbase=" + info.urlbase + " startdate=" + info.startdate
                 + " host=" + info.host + " title=" + info.title);
         if (System.currentTimeMillis() > deadline - 8000L) {
             Log.w("Updater", "not enough time budget left after metadata fetch");
-            return failLocked(context, dir, "时间预算不足（网络过慢），稍后重试");
+            return failLocked(context, dir, L10n.get(context, R.string.updater_time_budget));
         }
 
         String mode = cfg.mode();
@@ -246,7 +246,7 @@ public final class Updater {
         IOException lastError = null;
         for (int i = 0; i < urls.length; i++) {
             if (System.currentTimeMillis() > deadline - 8000L) {
-                lastError = new IOException("超出本次执行时间预算，稍后重试");
+                lastError = new IOException(L10n.get(context, R.string.updater_budget_exceeded));
                 Log.w("Updater", "deadline exceeded before candidate " + kinds[i]);
                 break;
             }
@@ -255,20 +255,20 @@ public final class Updater {
                 Log.i("Updater", "try[" + i + "] " + kinds[i] + " " + url);
                 long bytes = downloadWithRetry(url, tmp, deadline);
                 if (bytes < MIN_IMAGE_BYTES) {
-                    throw new IOException("图片过小 " + bytes + " bytes");
+                    throw new IOException(L10n.get(context, R.string.updater_image_too_small, bytes));
                 }
                 int[] dim = Jpeg.dimensions(tmp);
                 if (dim == null) {
-                    throw new IOException("不是有效的 JPEG");
+                    throw new IOException(L10n.get(context, R.string.error_invalid_jpeg));
                 }
                 if (!acceptDimensions(dim, kinds[i])) {
-                    throw new IOException("尺寸不符合要求 " + dim[0] + "x" + dim[1]);
+                    throw new IOException(L10n.get(context, R.string.updater_dimensions_unexpected, dim[0], dim[1]));
                 }
                 if (!Jpeg.hasEndMarker(tmp)) {
-                    throw new IOException("JPEG 不完整（缺少结束标记）");
+                    throw new IOException(L10n.get(context, R.string.updater_jpeg_incomplete));
                 }
                 if (System.currentTimeMillis() > deadline - 10000L) {
-                    throw new IOException("时间预算不足以设置壁纸，稍后重试");
+                    throw new IOException(L10n.get(context, R.string.updater_time_budget_set));
                 }
                 String sha = Digest.sha256(tmp);
                 Log.i("Updater", "downloaded " + bytes + " bytes " + dim[0] + "x" + dim[1]
@@ -279,7 +279,7 @@ public final class Updater {
                     // yet (CDN lag). Do not mark today as done; retry a bit later.
                     Log.w("Updater", "image not updated server-side yet (same sha256), will retry");
                     return retryLocked(context, dir, st, now,
-                            "必应尚未更新今日图片（与昨日相同），稍后自动重试");
+                            L10n.get(context, R.string.updater_bing_not_updated));
                 }
 
                 String how;
@@ -288,8 +288,8 @@ public final class Updater {
                     how = wm.describe();
                 } catch (Throwable t) {
                     Log.e("Updater", "setting wallpaper failed", t);
-                    throw new IOException("设置壁纸失败: " + t.getClass().getSimpleName()
-                            + ": " + t.getMessage());
+                    throw new IOException(L10n.get(context, R.string.updater_set_wallpaper_failed,
+                            t.getClass().getSimpleName(), t.getMessage()));
                 }
 
                 String imageUrl = url;
@@ -315,7 +315,7 @@ public final class Updater {
                 st.retryCount = 0;
                 st.lastError = "";
                 st.manual = Config.get(context).manualMode() ? 1 : 0;
-                st.lastResult = "更新成功 " + today + " " + width + "x" + height;
+                st.lastResult = L10n.get(context, R.string.updater_success, today, width, height);
                 st.save(dir);
 
                 Config.get(context).setLastResult(st.lastResult);
@@ -333,7 +333,7 @@ public final class Updater {
             }
         }
 
-        String msg = lastError == null ? "没有可用的图片地址" : lastError.getMessage();
+        String msg = lastError == null ? L10n.get(context, R.string.updater_no_url) : lastError.getMessage();
         return failLocked(context, dir, msg);
     }
 
@@ -374,7 +374,7 @@ public final class Updater {
 
     private static Outcome retryLocked(Context context, File dir, State st, long now, String message) {
         if (Config.get(context).manualMode()) {
-            st.lastResult = message + "（手动模式，不自动重试）";
+            st.lastResult = L10n.get(context, R.string.updater_retry_manual_suffix, message);
             st.lastAttemptAt = now;
             st.save(dir);
             Config.get(context).setLastResult(st.lastResult);
@@ -385,7 +385,7 @@ public final class Updater {
         st.retryCount = retry;
         st.lastAttemptAt = now;
         st.lastError = "";
-        st.lastResult = message + "（第 " + retry + " 次重试已排程，会一直重试到成功）";
+        st.lastResult = L10n.get(context, R.string.updater_retry_scheduled_suffix, message, retry);
         st.save(dir);
         Config.get(context).setLastResult(st.lastResult);
         Alarms.scheduleRetry(context, retry);
@@ -396,7 +396,7 @@ public final class Updater {
     private static Outcome failLocked(Context context, File dir, String message) {
         State st = State.load(dir);
         st.lastAttemptAt = System.currentTimeMillis();
-        st.lastError = message == null ? "unknown" : message;
+        st.lastError = message == null ? L10n.get(context, R.string.error_unknown) : message;
 
         // If today's wallpaper is already in place (typical when the user taps
         // "update now" again and the network hiccups), don't alarm the user:
@@ -404,8 +404,8 @@ public final class Updater {
         String today = today();
         if (today.equals(st.appliedDate)) {
             st.retryCount = 0;
-            st.lastResult = "刷新失败（" + st.lastError + "），今日壁纸已是更新状态（"
-                    + st.appliedDate + "），不受影响";
+            st.lastResult = L10n.get(context, R.string.updater_refresh_failed_ok,
+                    st.lastError, st.appliedDate);
             st.save(dir);
             Config.get(context).setLastResult(st.lastResult);
             Alarms.cancelRetry(context);
@@ -416,7 +416,7 @@ public final class Updater {
 
         // Manual mode: never schedule hidden automatic Bing downloads.
         if (Config.get(context).manualMode()) {
-            st.lastResult = "更新失败：" + st.lastError + "（手动模式，不自动重试）";
+            st.lastResult = L10n.get(context, R.string.updater_failed_manual, st.lastError);
             st.save(dir);
             Config.get(context).setLastResult(st.lastResult);
             Log.w("Updater", "manual mode: fail without auto retry: " + st.lastError);
@@ -425,7 +425,7 @@ public final class Updater {
         // Not applied yet: keep retrying forever until it succeeds.
         int retry = st.retryCount + 1;
         st.retryCount = retry;
-        st.lastResult = "更新失败：" + st.lastError + "（第 " + retry + " 次重试已排程，会一直重试到成功）";
+        st.lastResult = L10n.get(context, R.string.updater_failed_retry, st.lastError, retry);
         st.save(dir);
         Config.get(context).setLastResult(st.lastResult);
         Alarms.scheduleRetry(context, retry);
