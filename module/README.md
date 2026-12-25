@@ -1,4 +1,25 @@
-# BingWall 必应每日壁纸（模块内说明）
+# BingWall Magisk Module / 必应每日壁纸模块说明
+
+[English](#english) | [简体中文](#简体中文)
+
+## English
+
+This file is removed by the Magisk installer after installation (Magisk cleans up README.md). For full documentation, see the project root README.md or the README.md inside the zip.
+
+- App package: `com.bingwall`
+- Module directory: `/data/adb/modules/bingwall`
+- Runtime directory: `/data/adb/bingwall` (logs, config, pid)
+- Common commands:
+
+```sh
+su -c 'sh /data/adb/modules/bingwall/scripts/bingwall.sh status'
+su -c 'sh /data/adb/modules/bingwall/scripts/bingwall.sh update force'
+su -c 'sh /data/adb/modules/bingwall/scripts/bingwall.sh log 80'
+```
+
+---
+
+## 简体中文
 
 本文件在安装后会被 Magisk 删除（Magisk 安装器会清理 README.md），
 完整说明请看项目根目录的 README.md 或 zip 内 README.md。
