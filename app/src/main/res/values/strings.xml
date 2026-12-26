@@ -31,6 +31,7 @@
     <string name="action_delete_cache">Delete cache</string>
     <string name="action_restore_auto">Restore automatic updates</string>
     <string name="action_recheck">Recheck</string>
+    <string name="action_change_region">Change</string>
     <string name="action_open_system_settings">Open system settings</string>
     <string name="action_check">Check</string>
     <string name="action_enable">Enable</string>
@@ -67,7 +68,7 @@
     <string name="label_daily_target">Daily apply target</string>
     <string name="label_manual_wallpapers">Manual wallpapers</string>
     <string name="section_auto_update">Automatic updates</string>
-    <string name="home_auto_update_desc">Applies the Bing daily wallpaper automatically at 00:00 every day; after choosing wallpapers manually, it rotates them at the set interval.</string>
+    <string name="home_auto_update_desc">Applies the Bing daily wallpaper automatically at 00:00 in the selected region; after choosing wallpapers manually, it rotates them at the set interval.</string>
     <string name="hero_today_wallpaper">Today’s wallpaper</string>
     <string name="hero_waiting">Waiting for update</string>
     <plurals name="manual_rotation_count">
@@ -123,15 +124,17 @@
     <!-- Settings -->
     <string name="settings_section_daily_target">Daily wallpaper target</string>
     <string name="settings_section_auto_cache">Auto cache</string>
-    <string name="settings_auto_cache_title">Auto-cache after install/upgrade and daily updates</string>
+    <string name="settings_auto_cache_title">Auto-cache after install/upgrade and every day</string>
     <string name="settings_auto_cache_subtitle">Download all three qualities of the current wallpaper and save its name</string>
     <string name="settings_section_back">Back animation</string>
     <string name="settings_predictive_title">Predictive back animation</string>
     <string name="settings_predictive_subtitle">Content follows the gesture when going back; when off, the standard back animation is used</string>
-    <string name="settings_section_language">Language</string>
-    <string name="language_follow_system">Follow system</string>
-    <string name="language_chinese">简体中文</string>
-    <string name="language_english">English</string>
+    <string name="settings_section_region">Country and region</string>
+    <string name="region_cn">Mainland China</string>
+    <string name="region_gb">United Kingdom</string>
+    <string name="region_prompt_title">Choose country and region</string>
+    <string name="region_prompt_message">The app language and Bing wallpaper region switch together. You can change this later in Settings.</string>
+    <string name="region_picker_message">Switching changes the Bing wallpaper region and the app language.</string>
     <string name="settings_section_mode">Wallpaper mode</string>
     <string name="settings_current_mode">Current mode</string>
     <string name="settings_mode_manual">Manual selection · random rotation</string>
@@ -141,7 +144,7 @@
     <string name="settings_about_app">App</string>
     <string name="settings_about_design">Design system</string>
     <string name="settings_about_version">Version</string>
-    <string name="settings_about_version_value">2.1.0</string>
+    <string name="settings_about_version_value">2.2.0</string>
     <string name="settings_about_footnote">Permission checks and system-settings shortcuts are real; daily updates, manual apply and caching are all real features.</string>
 
     <!-- Controller messages -->

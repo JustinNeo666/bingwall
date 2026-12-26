@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.os.Build;
 
 import java.util.Calendar;
+import java.util.TimeZone;
 
 /**
  * Alarm plumbing.
@@ -67,9 +68,9 @@ public final class Alarms {
     private Alarms() {
     }
 
-    /** Next local midnight (+ a few seconds); always strictly in the future. */
-    public static long nextMidnightMillis() {
-        Calendar c = Calendar.getInstance();
+    /** Next midnight in the selected market (+ a few seconds); always in the future. */
+    public static long nextMidnightMillis(String region) {
+        Calendar c = Calendar.getInstance(TimeZone.getTimeZone(Config.timeZoneForRegion(region)));
         c.set(Calendar.HOUR_OF_DAY, 0);
         c.set(Calendar.MINUTE, 0);
         c.set(Calendar.SECOND, MIDNIGHT_DELAY_SECONDS);
@@ -90,7 +91,7 @@ public final class Alarms {
         }
         Intent intent = new Intent(context, AlarmReceiver.class).setAction(Updater.ACTION_ALARM);
         PendingIntent pi = PendingIntent.getBroadcast(context, RC_DAILY, intent, PI_FLAGS);
-        long at = nextMidnightMillis();
+        long at = nextMidnightMillis(Config.get(context).regionOrChina());
         try {
             setAlarmClock(context, am, at, pi, "daily");
             Config.get(context).setNextAlarmMillis(at);
@@ -109,7 +110,7 @@ public final class Alarms {
         if (am == null) {
             return;
         }
-        long base = nextMidnightMillis();
+        long base = nextMidnightMillis(Config.get(context).regionOrChina());
         scheduleBackup(context, am, RC_BACKUP1, base + BACKUP1_DELAY_SECONDS * 1000L, "backup+15m");
         scheduleBackup(context, am, RC_BACKUP2, base + BACKUP2_DELAY_SECONDS * 1000L, "backup+1h");
     }

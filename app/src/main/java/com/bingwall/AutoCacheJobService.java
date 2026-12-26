@@ -6,7 +6,10 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * One-shot, network-backed pre-cache pass after the app is installed/upgraded.
@@ -19,12 +22,13 @@ public class AutoCacheJobService extends JobService {
 
     private static final int JOB_ID = 2002;
     private static final long DEADLINE_MS = 8 * 60 * 1000L;
+    private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
 
     /** Schedule only when enabled, not yet attempted for this version, and not pending. */
     public static void scheduleIfNeeded(Context context) {
         try {
             Config cfg = Config.get(context);
-            if (!cfg.autoCacheEnabled()) {
+            if (!cfg.autoCacheEnabled() || !cfg.hasRegion()) {
                 return;
             }
             int version = currentVersionCode(context);
@@ -32,7 +36,7 @@ public class AutoCacheJobService extends JobService {
                 return;
             }
             JobScheduler js = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-            if (js == null || js.getPendingJob(JOB_ID) != null) {
+            if (js == null || js.getPendingJob(JOB_ID) != null || RUNNING.get()) {
                 return;
             }
             JobInfo job = new JobInfo.Builder(JOB_ID,
@@ -72,8 +76,12 @@ public class AutoCacheJobService extends JobService {
     public boolean onStartJob(final JobParameters params) {
         final Context app = getApplicationContext() != null ? getApplicationContext() : this;
         Log.init(app);
-        if (!Config.get(app).autoCacheEnabled()) {
-            Log.i("AutoCacheJob", "automatic cache disabled, skip");
+        if (!Config.get(app).autoCacheEnabled() || !Config.get(app).hasRegion()) {
+            Log.i("AutoCacheJob", "automatic cache disabled or region missing, skip");
+            jobFinished(params, false);
+            return false;
+        }
+        if (!RUNNING.compareAndSet(false, true)) {
             jobFinished(params, false);
             return false;
         }
@@ -94,17 +102,29 @@ public class AutoCacheJobService extends JobService {
                         Log.i("AutoCacheJob", "disabled during run, not marked done");
                     } else if (r.anySuccess()) {
                         cfg.setAutoCacheVersion(currentVersionCode(app));
+                        if (AppForeground.isAppInForeground()) {
+                            try {
+                                Intent intent = new Intent(DailyCacheJobService.ACTION_CACHE_UPDATED);
+                                intent.setPackage(app.getPackageName());
+                                app.sendBroadcast(intent);
+                            } catch (Throwable ignored) {
+                            }
+                        }
                     } else {
-                        retry = true;
+                        // The one-shot history pass is best-effort. Do not keep a
+                        // background retry loop alive; the app foreground will
+                        // schedule a fresh pass if this version is still pending.
+                        retry = false;
                     }
                 } catch (Throwable t) {
                     Log.e("AutoCacheJob", "cache pass failed", t);
-                    retry = true;
+                    retry = false;
                 } finally {
                     try {
                         jobFinished(params, retry);
                     } catch (Throwable ignored) {
                     }
+                    RUNNING.set(false);
                 }
             }
         }, "bingwall-autocache").start();
@@ -113,7 +133,7 @@ public class AutoCacheJobService extends JobService {
 
     @Override
     public boolean onStopJob(JobParameters params) {
-        // Retry only while the user still wants automatic caching.
-        return Config.get(this).autoCacheEnabled();
+        // Do not let the system endlessly restart an interrupted history pass.
+        return false;
     }
 }

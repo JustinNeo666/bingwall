@@ -9,13 +9,19 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collection;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TimeZone;
+import java.util.TreeSet;
 
 /**
  * Persists the wallpapers chosen in the manual picker (private app files).
@@ -129,6 +135,190 @@ public final class ManualStore {
         saveLock(context, withoutDates(loadLock(context), drop));
     }
 
+    /**
+     * One-time 2.2.0 data migration. Before 2.2.0 the manual cache used Bing's
+     * UTC startdate labels as keys; those are one day behind the Chinese market
+     * date and can collide with a different British-market image. Move every
+     * legacy key, cache file, thumbnail and current-state date to the market
+     * local date, and mark the legacy entries with a marketDate.
+     */
+    public static void migrateLocalDates(Context context) {
+        synchronized (ManualStore.class) {
+            Config cfg = Config.get(context);
+            if (cfg.manualLocalDatesMigrated()) {
+                return;
+            }
+            try {
+                boolean changed = false;
+                List<ManualEntry> home = read(homeFile(context));
+                if (shiftEntries(home)) {
+                    write(homeFile(context), home);
+                    changed = true;
+                }
+                List<ManualEntry> lock = read(lockFile(context));
+                if (shiftEntries(lock)) {
+                    write(lockFile(context), lock);
+                    changed = true;
+                }
+                List<ManualEntry> meta = read(metaFile(context));
+                if (shiftEntries(meta)) {
+                    write(metaFile(context), meta);
+                    changed = true;
+                }
+
+                State st = State.load(context.getFilesDir());
+                String stateDate = shiftDate(st.startdate);
+                if (stateDate.length() > 0) {
+                    st.startdate = stateDate;
+                    st.save(context.getFilesDir());
+                    changed = true;
+                }
+                String homeLast = shiftDate(cfg.manualLastFor(Config.TARGET_HOME));
+                if (homeLast.length() > 0) {
+                    cfg.setManualLastFor(Config.TARGET_HOME, homeLast);
+                    changed = true;
+                }
+                String lockLast = shiftDate(cfg.manualLastFor(Config.TARGET_LOCK));
+                if (lockLast.length() > 0) {
+                    cfg.setManualLastFor(Config.TARGET_LOCK, lockLast);
+                    changed = true;
+                }
+                if (shiftCacheFiles(context)) {
+                    changed = true;
+                }
+                if (changed) {
+                    cfg.setManualLocalDatesMigrated(true);
+                    Log.i("ManualStore", "migrated legacy date keys to market local dates");
+                } else {
+                    // No legacy data at all: record the migration so it is never
+                    // applied to newly-created local-date rows later.
+                    cfg.setManualLocalDatesMigrated(true);
+                }
+            } catch (Throwable t) {
+                Log.w("ManualStore", "local-date migration failed: " + t);
+            }
+        }
+    }
+
+    private static boolean shiftEntries(List<ManualEntry> list) {
+        boolean changed = false;
+        for (ManualEntry e : list) {
+            if (e == null || e.startdate == null || e.startdate.length() == 0) {
+                continue;
+            }
+            if (e.marketDate != null && e.marketDate.length() == 10) {
+                continue;
+            }
+            String shifted = shiftDate(e.startdate);
+            if (shifted.length() == 0) {
+                continue;
+            }
+            e.startdate = shifted;
+            e.marketDate = shifted.substring(0, 4) + "-" + shifted.substring(4, 6)
+                    + "-" + shifted.substring(6, 8);
+            changed = true;
+        }
+        return changed;
+    }
+
+    private static String shiftDate(String yyyymmdd) {
+        if (yyyymmdd == null || yyyymmdd.length() != 8) {
+            return "";
+        }
+        try {
+            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd", Locale.US);
+            format.setTimeZone(TimeZone.getTimeZone("UTC"));
+            Date date = format.parse(yyyymmdd);
+            Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+            calendar.setTime(date);
+            calendar.add(Calendar.DAY_OF_YEAR, 1);
+            return format.format(calendar.getTime());
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static boolean shiftCacheFiles(Context context) {
+        TreeSet<String> dates = new TreeSet<>();
+        File cacheDir = new File(context.getFilesDir(), "manualcache");
+        File thumbsDir = new File(context.getFilesDir(), "thumbs");
+        collectCacheDates(cacheDir, dates);
+        collectThumbDates(thumbsDir, dates);
+        boolean changed = false;
+        // Descending order avoids overwriting date+1 before its files move to date+2.
+        for (String oldDate : dates.descendingSet()) {
+            String newDate = shiftDate(oldDate);
+            if (newDate.length() == 0) {
+                continue;
+            }
+            File[] cacheFiles = cacheDir.listFiles();
+            if (cacheFiles != null) {
+                String prefix = "manual_" + oldDate + "_";
+                for (File f : cacheFiles) {
+                    if (f.getName().startsWith(prefix)) {
+                        File target = new File(cacheDir,
+                                "manual_" + newDate + "_" + f.getName().substring(prefix.length()));
+                        if (!target.exists() && f.renameTo(target)) {
+                            changed = true;
+                        }
+                    }
+                }
+            }
+            File thumb = new File(thumbsDir, oldDate + ".jpg");
+            if (thumb.isFile()) {
+                File target = new File(thumbsDir, newDate + ".jpg");
+                if (!target.exists() && thumb.renameTo(target)) {
+                    changed = true;
+                }
+            }
+        }
+        return changed;
+    }
+
+    private static void collectCacheDates(File dir, Set<String> dates) {
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File f : files) {
+            String name = f.getName();
+            if (name.startsWith("manual_") && name.length() > 16) {
+                String date = name.substring(7, 15);
+                if (isDate(date)) {
+                    dates.add(date);
+                }
+            }
+        }
+    }
+
+    private static void collectThumbDates(File dir, Set<String> dates) {
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File f : files) {
+            String name = f.getName();
+            if (name.length() == 12 && name.endsWith(".jpg")) {
+                String date = name.substring(0, 8);
+                if (isDate(date)) {
+                    dates.add(date);
+                }
+            }
+        }
+    }
+
+    private static boolean isDate(String value) {
+        if (value == null || value.length() != 8) {
+            return false;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            if (!Character.isDigit(value.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static List<ManualEntry> withoutDates(List<ManualEntry> list, Set<String> drop) {
         List<ManualEntry> out = new ArrayList<>();
         for (ManualEntry e : list) {
@@ -208,7 +398,8 @@ public final class ManualStore {
     }
 
     private static boolean hasAnyMeta(ManualEntry e) {
-        if (nonEmpty(e.host) || nonEmpty(e.urlbase) || nonEmpty(e.copyright)) {
+        if (nonEmpty(e.host) || nonEmpty(e.urlbase) || nonEmpty(e.copyright)
+                || nonEmpty(e.titleEn) || nonEmpty(e.copyrightEn)) {
             return true;
         }
         // Do not persist the internal placeholder as if it were the real name.
@@ -221,19 +412,29 @@ public final class ManualStore {
 
     private static ManualEntry mergeMeta(ManualEntry old, ManualEntry add) {
         if (old == null) {
-            return new ManualEntry(add.startdate, add.host, add.urlbase, add.title, add.copyright);
+            ManualEntry entry = new ManualEntry(add.startdate, add.host, add.urlbase,
+                    add.title, add.copyright);
+            entry.titleEn = add.titleEn == null ? "" : add.titleEn;
+            entry.copyrightEn = add.copyrightEn == null ? "" : add.copyrightEn;
+            entry.marketDate = add.marketDate == null ? "" : add.marketDate;
+            return entry;
         }
-        return new ManualEntry(add.startdate,
+        ManualEntry merged = new ManualEntry(add.startdate,
                 nonEmpty(add.host) ? add.host : old.host,
                 nonEmpty(add.urlbase) ? add.urlbase : old.urlbase,
                 nonEmpty(add.title) ? add.title : old.title,
                 nonEmpty(add.copyright) ? add.copyright : old.copyright);
+        merged.titleEn = nonEmpty(add.titleEn) ? add.titleEn : old.titleEn;
+        merged.copyrightEn = nonEmpty(add.copyrightEn) ? add.copyrightEn : old.copyrightEn;
+        merged.marketDate = nonEmpty(add.marketDate) ? add.marketDate : old.marketDate;
+        return merged;
     }
 
     private static boolean sameMeta(ManualEntry a, ManualEntry b) {
         return eq(a.startdate, b.startdate) && eq(a.host, b.host)
                 && eq(a.urlbase, b.urlbase) && eq(a.title, b.title)
-                && eq(a.copyright, b.copyright);
+                && eq(a.copyright, b.copyright) && eq(a.titleEn, b.titleEn)
+                && eq(a.copyrightEn, b.copyrightEn) && eq(a.marketDate, b.marketDate);
     }
 
     private static boolean eq(String a, String b) {
@@ -289,8 +490,18 @@ public final class ManualStore {
                 }
                 // Cache-only entries legitimately have empty host/urlbase; keep
                 // them so an old cached wallpaper can stay selected/rotated.
-                list.add(new ManualEntry(p[0], p[1], p[2],
-                        p.length > 3 ? p[3] : "", p.length > 4 ? p[4] : ""));
+                ManualEntry entry = new ManualEntry(p[0], p[1], p[2],
+                        p.length > 3 ? p[3] : "", p.length > 4 ? p[4] : "");
+                if (p.length > 5) {
+                    entry.titleEn = p[5];
+                }
+                if (p.length > 6) {
+                    entry.copyrightEn = p[6];
+                }
+                if (p.length > 7) {
+                    entry.marketDate = p[7];
+                }
+                list.add(entry);
             }
         } catch (Throwable ignored) {
         } finally {
@@ -307,7 +518,9 @@ public final class ManualStore {
             w = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(tmp), "UTF-8"));
             for (ManualEntry e : list) {
                 w.write(clean(e.startdate) + "\t" + clean(e.host) + "\t" + clean(e.urlbase)
-                        + "\t" + clean(e.title) + "\t" + clean(e.copyright));
+                        + "\t" + clean(e.title) + "\t" + clean(e.copyright)
+                        + "\t" + clean(e.titleEn) + "\t" + clean(e.copyrightEn)
+                        + "\t" + clean(e.marketDate));
                 w.newLine();
             }
             w.flush();

@@ -5,6 +5,9 @@
 
 package com.bingwall
 
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.activity.BackEventCompat
@@ -104,6 +107,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
@@ -143,6 +148,7 @@ fun BingWallApp() {
     var showQualityDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showExitManualConfirm by remember { mutableStateOf(false) }
+    var showRegionPicker by remember { mutableStateOf(false) }
 
     var permissions by remember { mutableStateOf(BackgroundPermissionChecker.read(context)) }
     var showPermissionDialog by rememberSaveable { mutableStateOf(false) }
@@ -163,6 +169,15 @@ fun BingWallApp() {
         showPermissionDialog = false
     }
 
+    fun applyRegion(region: String) {
+        if (Config.get(context).region() == region) {
+            return
+        }
+        Config.get(context).setRegion(region)
+        controller.onRegionChanged()
+        activity.recreate()
+    }
+
     LaunchedEffect(controller, permissionPromptDismissed) {
         if (!permissions.allGranted && !permissionPromptDismissed) showPermissionDialog = true
     }
@@ -176,6 +191,23 @@ fun BingWallApp() {
         }
         activity.lifecycle.addObserver(observer)
         onDispose { activity.lifecycle.removeObserver(observer) }
+    }
+
+    DisposableEffect(controller, context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: android.content.Context?, intent: Intent?) {
+                if (intent?.action == DailyCacheJobService.ACTION_CACHE_UPDATED) {
+                    controller.refreshAll()
+                }
+            }
+        }
+        ContextCompat.registerReceiver(
+            context,
+            receiver,
+            IntentFilter(DailyCacheJobService.ACTION_CACHE_UPDATED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        onDispose { context.unregisterReceiver(receiver) }
     }
 
     LaunchedEffect(showPermissionDialog, permissions, permissionPromptDismissed) {
@@ -194,7 +226,8 @@ fun BingWallApp() {
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
     var predictiveBackEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
     val anyDialogOpen = showTargetDialog || showIntervalDialog || showQualityDialog ||
-        showDeleteConfirm || showExitManualConfirm || showPermissionDialog
+        showDeleteConfirm || showExitManualConfirm || showPermissionDialog ||
+        showRegionPicker || ui.settings.region.isEmpty()
     val predictiveBackActive = destination != Destination.HOME &&
         ui.settings.predictiveBack && !anyDialogOpen
 
@@ -311,13 +344,7 @@ fun BingWallApp() {
                                     onDailyTarget = { controller.setDailyTarget(it) },
                                     onAutoCache = { controller.setAutoCache(it) },
                                     onPredictiveBack = { controller.setPredictiveBack(it) },
-                                    onLanguage = { language ->
-                                        if (Config.get(context).language() != language) {
-                                            Config.get(context).setLanguage(language)
-                                            controller.onLanguageChanged()
-                                            activity.recreate()
-                                        }
-                                    },
+                                    onRegion = { showRegionPicker = true },
                                     onExitManualMode = { showExitManualConfirm = true },
                                 )
                             }
@@ -379,7 +406,7 @@ fun BingWallApp() {
             )
         }
 
-        if (showPermissionDialog) {
+        if (showPermissionDialog && ui.settings.region.isNotEmpty()) {
             PermissionSetupDialog(
                 autoStartState = permissions.autoStart.state,
                 autoStartDetail = permissions.autoStart.detail,
@@ -447,7 +474,84 @@ fun BingWallApp() {
                 },
             )
         }
+
+        if (showRegionPicker && ui.settings.region.isNotEmpty()) {
+            RegionChooserDialog(
+                mandatory = false,
+                onSelect = { region ->
+                    showRegionPicker = false
+                    applyRegion(region)
+                },
+                onDismiss = { showRegionPicker = false },
+            )
+        }
+
+        if (ui.settings.region.isEmpty()) {
+            RegionChooserDialog(
+                mandatory = true,
+                onSelect = { region -> applyRegion(region) },
+                onDismiss = {},
+            )
+        }
     }
+}
+
+@Composable
+private fun RegionChooserDialog(
+    mandatory: Boolean,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { if (!mandatory) onDismiss() },
+        properties = if (mandatory) {
+            DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+        } else {
+            DialogProperties()
+        },
+        title = {
+            Text(
+                stringResource(
+                    if (mandatory) R.string.region_prompt_title else R.string.settings_section_region,
+                ),
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    stringResource(
+                        if (mandatory) R.string.region_prompt_message else R.string.region_picker_message,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = { onSelect(Config.REGION_CN) },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(stringResource(R.string.region_cn))
+                }
+                OutlinedButton(
+                    onClick = { onSelect(Config.REGION_GB) },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(stringResource(R.string.region_gb))
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = if (mandatory) {
+            null
+        } else {
+            {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        },
+    )
 }
 
 @Composable
@@ -1062,7 +1166,7 @@ private fun SettingsScreen(
     onDailyTarget: (Int) -> Unit,
     onAutoCache: (Boolean) -> Unit,
     onPredictiveBack: (Boolean) -> Unit,
-    onLanguage: (String) -> Unit,
+    onRegion: () -> Unit,
     onExitManualMode: () -> Unit,
 ) {
     LazyColumn(
@@ -1114,22 +1218,24 @@ private fun SettingsScreen(
             }
         }
         item {
-            SectionCard(title = stringResource(R.string.settings_section_language)) {
+            SectionCard(title = stringResource(R.string.settings_section_region)) {
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val languageOptions = listOf(
-                        Config.LANGUAGE_SYSTEM to R.string.language_follow_system,
-                        Config.LANGUAGE_ZH to R.string.language_chinese,
-                        Config.LANGUAGE_EN to R.string.language_english,
+                    Text(
+                        stringResource(
+                            if (settings.region == Config.REGION_GB) {
+                                R.string.region_gb
+                            } else {
+                                R.string.region_cn
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
                     )
-                    languageOptions.forEach { (value, labelRes) ->
-                        FilterChip(
-                            selected = settings.language == value,
-                            onClick = { onLanguage(value) },
-                            label = { Text(stringResource(labelRes)) },
-                        )
+                    TextButton(onClick = onRegion) {
+                        Text(stringResource(R.string.action_change_region))
                     }
                 }
             }

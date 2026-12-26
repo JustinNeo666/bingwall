@@ -28,7 +28,11 @@ public class UpdateProvider extends ContentProvider {
 
     @Override
     public boolean onCreate() {
-        Log.init(getContext());
+        Context context = getContext();
+        if (context != null) {
+            ManualStore.migrateLocalDates(context);
+        }
+        Log.init(context);
         return true;
     }
 
@@ -73,7 +77,7 @@ public class UpdateProvider extends ContentProvider {
                 out.putString("nextAlarmText", formatTime(cfg.nextAlarmMillis()));
                 out.putString("appliedAtText", formatTime(st.appliedAt));
                 out.putInt("retryCount", st.retryCount);
-                out.putString("today", Updater.today());
+                out.putString("today", Updater.today(ctx));
                 out.putString("version", versionName(ctx));
                 out.putInt("manual", cfg.manualMode() ? 1 : 0);
                 out.putInt("manualCount", ManualStore.count(ctx));

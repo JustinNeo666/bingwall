@@ -53,8 +53,8 @@ public final class Updater {
     public static final int CODE_ERROR = 3;
     public static final int CODE_FAILED_IMAGE_NOT_UPDATED = 4;
 
-    public static String today() {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    public static String today(Context context) {
+        return Config.todayForRegion(Config.get(context).regionOrChina());
     }
 
     public static String nowText() {
@@ -62,8 +62,10 @@ public final class Updater {
     }
 
     /** Local date (yyyy-MM-dd) of a timestamp; used for retry-budget rollover. */
-    private static String dateOf(long millis) {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(millis));
+    private static String dateOf(long millis, String region) {
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        format.setTimeZone(java.util.TimeZone.getTimeZone(Config.timeZoneForRegion(region)));
+        return format.format(new Date(millis));
     }
 
     /**
@@ -136,11 +138,14 @@ public final class Updater {
                                      long deadline) {
         Config cfg = Config.get(context);
         State st = State.load(dir);
-        String today = today();
+        String region = Config.get(context).regionOrChina();
+        String market = Config.marketForRegion(region);
+        boolean regionChanged = !region.equals(st.region);
+        String today = today(context);
         long now = System.currentTimeMillis();
 
         // A retry budget is per-day: a bad day must not disable retries forever.
-        if (st.lastAttemptAt > 0 && !today.equals(dateOf(st.lastAttemptAt))) {
+        if (st.lastAttemptAt > 0 && !today.equals(dateOf(st.lastAttemptAt, region))) {
             st.retryCount = 0;
         }
         if (Config.get(context).manualMode()) {
@@ -153,7 +158,7 @@ public final class Updater {
                     + "so the short allowed network window is enough");
         }
 
-        if (!force && today.equals(st.appliedDate)) {
+        if (!force && !regionChanged && today.equals(st.appliedDate)) {
             Log.i("Updater", "already applied today (" + st.appliedDate + "), nothing to do");
             st.lastResult = L10n.get(context, R.string.updater_already_latest, st.appliedDate);
             st.save(dir);
@@ -166,7 +171,7 @@ public final class Updater {
         // today's image is already applied and the quality mode did not change:
         // re-use the cached image instead of downloading again. This works
         // offline and avoids pointless network hiccups.
-        if (force && today.equals(st.appliedDate)) {
+        if (force && !regionChanged && today.equals(st.appliedDate)) {
             File cached = new File(dir, "latest.jpg");
             if (cached.isFile() && cached.length() > MIN_IMAGE_BYTES
                     && cfg.mode().equals(st.imageMode)
@@ -184,6 +189,7 @@ public final class Updater {
                         st.lastError = "";
                         st.retryCount = 0;
                         st.lastResult = L10n.get(context, R.string.updater_reapplied_cached);
+                        st.region = region;
                         st.save(dir);
                         Config.get(context).setLastResult(st.lastResult);
                         Alarms.scheduleAll(context);
@@ -198,13 +204,20 @@ public final class Updater {
 
         Bing.Info info;
         try {
-            info = Bing.fetchAny(deadline);
+            info = Bing.fetchAny(market, deadline);
         } catch (IOException e) {
             Log.e("Updater", "fetching Bing metadata failed", e);
             return failLocked(context, dir, L10n.get(context, R.string.updater_fetch_meta_failed, e.getMessage()));
         }
         Log.i("Updater", "Bing image urlbase=" + info.urlbase + " startdate=" + info.startdate
                 + " host=" + info.host + " title=" + info.title);
+        String imageDate = Bing.localDate(info, region);
+        if (imageDate.length() == 0 || !today.equals(imageDate)) {
+            Log.w("Updater", "Bing image local date is " + imageDate + ", expected " + today
+                    + "; will retry");
+            return retryLocked(context, dir, st, now,
+                    L10n.get(context, R.string.updater_bing_not_updated));
+        }
         if (System.currentTimeMillis() > deadline - 8000L) {
             Log.w("Updater", "not enough time budget left after metadata fetch");
             return failLocked(context, dir, L10n.get(context, R.string.updater_time_budget));
@@ -274,7 +287,8 @@ public final class Updater {
                 Log.i("Updater", "downloaded " + bytes + " bytes " + dim[0] + "x" + dim[1]
                         + " sha256=" + sha);
 
-                if (!force && sha.equals(st.sha256) && !today.equals(st.appliedDate)) {
+                if (!force && !regionChanged && sha.equals(st.sha256)
+                        && !today.equals(st.appliedDate)) {
                     // Same bytes as yesterday => Bing has not switched the image
                     // yet (CDN lag). Do not mark today as done; retry a bit later.
                     Log.w("Updater", "image not updated server-side yet (same sha256), will retry");
@@ -301,7 +315,7 @@ public final class Updater {
                 persistLatest(context, dir, tmp);
                 st.appliedDate = today;
                 st.appliedAt = now;
-                st.startdate = info.startdate;
+                st.startdate = imageDate;
                 st.host = info.host;
                 st.urlbase = info.urlbase;
                 st.imageUrl = imageUrl;
@@ -316,12 +330,10 @@ public final class Updater {
                 st.lastError = "";
                 st.manual = Config.get(context).manualMode() ? 1 : 0;
                 st.lastResult = L10n.get(context, R.string.updater_success, today, width, height);
+                st.region = region;
                 st.save(dir);
 
                 Config.get(context).setLastResult(st.lastResult);
-                ManualWallpaper.cacheDailyAfterUpdate(context,
-                        new ManualEntry(info.startdate, info.host, info.urlbase,
-                                info.title, info.copyright));
                 Alarms.cancelRetry(context);
                 Alarms.cancelNightBackups(context);
                 Alarms.scheduleAll(context);
@@ -401,7 +413,7 @@ public final class Updater {
         // If today's wallpaper is already in place (typical when the user taps
         // "update now" again and the network hiccups), don't alarm the user:
         // the existing wallpaper is fine.
-        String today = today();
+        String today = today(context);
         if (today.equals(st.appliedDate)) {
             st.retryCount = 0;
             st.lastResult = L10n.get(context, R.string.updater_refresh_failed_ok,

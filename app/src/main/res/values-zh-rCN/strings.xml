@@ -31,6 +31,7 @@
     <string name="action_delete_cache">删除缓存</string>
     <string name="action_restore_auto">恢复自动更新</string>
     <string name="action_recheck">重新检测</string>
+    <string name="action_change_region">更改</string>
     <string name="action_open_system_settings">去系统设置</string>
     <string name="action_check">去检查</string>
     <string name="action_enable">去开启</string>
@@ -67,7 +68,7 @@
     <string name="label_daily_target">每日应用位置</string>
     <string name="label_manual_wallpapers">手动壁纸</string>
     <string name="section_auto_update">自动更新</string>
-    <string name="home_auto_update_desc">每天 0 点自动应用必应每日壁纸；手动选择后会按设定间隔随机切换。</string>
+    <string name="home_auto_update_desc">每天按所选地区当地 0 点自动应用必应每日壁纸；手动选择后会按设定间隔随机切换。</string>
     <string name="hero_today_wallpaper">今日壁纸</string>
     <string name="hero_waiting">等待更新</string>
     <plurals name="manual_rotation_count">
@@ -123,15 +124,17 @@
     <!-- Settings -->
     <string name="settings_section_daily_target">每日壁纸的应用</string>
     <string name="settings_section_auto_cache">自动缓存</string>
-    <string name="settings_auto_cache_title">安装/升级与每日更新后自动缓存</string>
+    <string name="settings_auto_cache_title">安装/升级与每天自动缓存</string>
     <string name="settings_auto_cache_subtitle">自动下载当前壁纸全部三画质并保存名称</string>
     <string name="settings_section_back">返回动画</string>
     <string name="settings_predictive_title">预测式返回动画</string>
     <string name="settings_predictive_subtitle">返回上一页时内容跟随手势；关闭后使用普通返回</string>
-    <string name="settings_section_language">语言</string>
-    <string name="language_follow_system">跟随系统</string>
-    <string name="language_chinese">简体中文</string>
-    <string name="language_english">English</string>
+    <string name="settings_section_region">国家与地区</string>
+    <string name="region_cn">中国大陆</string>
+    <string name="region_gb">英国</string>
+    <string name="region_prompt_title">选择国家与地区</string>
+    <string name="region_prompt_message">App 语言和必应壁纸地区会一起切换，之后可在设置中修改。</string>
+    <string name="region_picker_message">切换后会用所选地区的 Bing 壁纸，并切换界面语言。</string>
     <string name="settings_section_mode">壁纸模式</string>
     <string name="settings_current_mode">当前模式</string>
     <string name="settings_mode_manual">手动选择 · 随机轮换</string>
@@ -141,7 +144,7 @@
     <string name="settings_about_app">应用</string>
     <string name="settings_about_design">设计语言</string>
     <string name="settings_about_version">版本</string>
-    <string name="settings_about_version_value">2.1.0</string>
+    <string name="settings_about_version_value">2.2.0</string>
     <string name="settings_about_footnote">权限检测和系统设置跳转是真实行为；每日更新、手动应用和缓存均为真实功能。</string>
 
     <!-- Controller messages -->

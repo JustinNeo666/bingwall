@@ -10,6 +10,7 @@ This file is removed by the Magisk installer after installation (Magisk cleans u
 - Module directory: `/data/adb/modules/bingwall`
 - Runtime directory: `/data/adb/bingwall` (logs, config, pid)
 - Since 2.1.0, installer, Action, CLI, status and self-test prompts are bilingual (Simplified Chinese | English); log bodies are not translated.
+- The module version matches app 2.2.0. The app's country/region binding does not change module logic, exit codes, actions, daemon/watchdog behaviour or the fixed bilingual prompt format.
 - Common commands:
 
 ```sh
@@ -29,6 +30,7 @@ su -c 'sh /data/adb/modules/bingwall/scripts/bingwall.sh log 80'
 - 模块目录：`/data/adb/modules/bingwall`
 - 运行目录：`/data/adb/bingwall`（日志、配置、pid）
 - 自 2.1.0 起，安装器、操作按钮、命令行、状态和自检提示均为中英双语（简体中文 | English）；日志正文不翻译。
+- 模块版本与 App 2.2.0 对应。App 的“国家与地区”绑定不改变模块逻辑、退出码、操作按钮、daemon/watchdog 行为，也不改变固定双语提示格式。
 - 常用命令：
 
 ```sh

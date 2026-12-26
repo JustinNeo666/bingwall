@@ -17,8 +17,14 @@ public class TimeChangeReceiver extends BroadcastReceiver {
         Log.i("TimeChangeReceiver", "onReceive action=" + action);
         Alarms.scheduleAll(context);
         CatchUpJobService.schedule(context);
+        if (Config.get(context).hasRegion()) {
+            AutoCacheJobService.scheduleIfNeeded(context);
+        }
+        DailyCacheJobService.scheduleDailyIfNeeded(context);
         State st = State.load(context.getFilesDir());
-        if (!Config.get(context).manualMode() && !Updater.today().equals(st.appliedDate)) {
+        if (!Config.get(context).manualMode()
+                && (!Updater.today(context).equals(st.appliedDate)
+                || !Config.get(context).regionOrChina().equals(st.region))) {
             Alarms.scheduleCatchUp(context, 30 * 1000L);
         }
     }

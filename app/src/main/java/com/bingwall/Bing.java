@@ -2,10 +2,15 @@ package com.bingwall;
 
 import java.io.IOException;
 import java.net.URLEncoder;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,15 +28,23 @@ import java.util.regex.Pattern;
  */
 public final class Bing {
 
-    /** Chinese Bing first, then global Bing as a fallback. */
+    /** Hosts used for the Chinese market; global Bing is the fallback. */
     public static final String[] HOSTS = {"https://cn.bing.com", "https://www.bing.com"};
-    public static final String[] MKTS = {"zh-CN", "en-US"};
+    private static final String[] GLOBAL_HOSTS = {"https://www.bing.com"};
 
     private static final Pattern P_URLBASE = Pattern.compile("\"urlbase\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern P_STARTDATE = Pattern.compile("\"startdate\"\\s*:\\s*\"(\\d{8})\"");
     private static final Pattern P_URL = Pattern.compile("\"url\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern P_COPYRIGHT = Pattern.compile("\"copyright\"\\s*:\\s*\"([^\"]*)\"");
     private static final Pattern P_TITLE = Pattern.compile("\"title\"\\s*:\\s*\"([^\"]*)\"");
+    private static final Pattern P_FULLSTARTDATE = Pattern.compile("\"fullstartdate\"\\s*:\\s*\"(\\d{12})\"");
+    private static final Pattern P_ENDDATE = Pattern.compile("\"enddate\"\\s*:\\s*\"(\\d{8})\"");
+
+    private static String acceptLanguage(String market) {
+        return "en-GB".equals(market)
+                ? "en-GB,en;q=0.9"
+                : "zh-CN,zh;q=0.9,en;q=0.8";
+    }
 
     private Bing() {
     }
@@ -43,6 +56,8 @@ public final class Bing {
         public String url;
         public String copyright;
         public String title;
+        public String fullstartdate = "";
+        public String enddate = "";
 
         public String dateForDisplay() {
             if (startdate != null && startdate.length() == 8) {
@@ -61,7 +76,7 @@ public final class Bing {
     /** Deadline-aware variant used by Updater (bounded by the caller's window). */
     public static Info fetch(String host, String mkt, long deadline) throws IOException {
         String api = host + "/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=" + urlEncode(mkt);
-        String json = Http.getString(api, 256 * 1024, deadline);
+        String json = Http.getString(api, 256 * 1024, deadline, acceptLanguage(mkt));
         String urlbase = firstGroup(P_URLBASE, json);
         if (urlbase == null || !isSafeUrlbase(urlbase)) {
             throw new IOException("no valid urlbase in Bing response from " + host + "/" + mkt);
@@ -76,6 +91,8 @@ public final class Bing {
         }
         info.copyright = unescape(firstGroup(P_COPYRIGHT, json));
         info.title = unescape(firstGroup(P_TITLE, json));
+        info.fullstartdate = firstGroup(P_FULLSTARTDATE, json);
+        info.enddate = firstGroup(P_ENDDATE, json);
         return info;
     }
 
@@ -84,19 +101,30 @@ public final class Bing {
      * IOException when everything fails.
      */
     public static Info fetchAny() throws IOException {
-        return fetchAny(System.currentTimeMillis() + 90000L);
+        return fetchAny("zh-CN", System.currentTimeMillis() + 90000L);
     }
 
     /** Deadline-aware variant: gives up as soon as the budget is exhausted. */
     public static Info fetchAny(long deadline) throws IOException {
+        return fetchAny("zh-CN", deadline);
+    }
+
+    /** Fetch today's image for one market; never silently switch to another market. */
+    public static Info fetchAny(String market, long deadline) throws IOException {
+        if (market == null || market.length() == 0) {
+            market = "zh-CN";
+        }
+        String[] hosts = "zh-CN".equals(market) ? HOSTS : GLOBAL_HOSTS;
         IOException last = null;
-        for (String mkt : MKTS) {
-            for (String host : HOSTS) {
-                try {
-                    return fetch(host, mkt, deadline);
-                } catch (IOException e) {
-                    last = e;
+        for (String host : hosts) {
+            try {
+                Info info = fetch(host, market, deadline);
+                if (matchesMarket(info, market)) {
+                    return info;
                 }
+                last = new IOException("Bing returned a different market for " + market);
+            } catch (IOException e) {
+                last = e;
             }
         }
         throw last != null ? last : new IOException("no Bing host reachable");
@@ -107,20 +135,29 @@ public final class Bing {
      * the last 15 days, including today).
      */
     public static List<Info> fetchHistory(long deadline) throws IOException {
+        return fetchHistory("zh-CN", deadline);
+    }
+
+    public static List<Info> fetchHistory(String market, long deadline) throws IOException {
+        if (market == null || market.length() == 0) {
+            market = "zh-CN";
+        }
         List<Info> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         IOException last = null;
-        for (String host : HOSTS) {
+        String[] hosts = "zh-CN".equals(market) ? HOSTS : GLOBAL_HOSTS;
+        for (String host : hosts) {
             for (int idx = 0; idx <= 16; idx += 8) {
                 if (System.currentTimeMillis() > deadline) {
                     break;
                 }
                 try {
                     String api = host + "/HPImageArchive.aspx?format=js&idx=" + idx
-                            + "&n=8&mkt=zh-CN";
-                    String json = Http.getString(api, 512 * 1024, deadline);
+                            + "&n=8&mkt=" + urlEncode(market);
+                    String json = Http.getString(api, 512 * 1024, deadline,
+                            acceptLanguage(market));
                     int before = out.size();
-                    parseHistoryPage(json, host, out, seen);
+                    parseHistoryPage(json, host, out, seen, market);
                     if (out.size() == before) {
                         break;
                     }
@@ -139,7 +176,8 @@ public final class Bing {
         return out;
     }
 
-    private static void parseHistoryPage(String json, String host, List<Info> out, Set<String> seen) {
+    private static void parseHistoryPage(String json, String host, List<Info> out, Set<String> seen,
+                                         String market) {
         Matcher m = Pattern.compile("\\{[^{}]*\\}").matcher(json);
         while (m.find()) {
             String obj = m.group();
@@ -157,6 +195,11 @@ public final class Bing {
             }
             info.title = unescape(firstGroup(P_TITLE, obj));
             info.copyright = unescape(firstGroup(P_COPYRIGHT, obj));
+            info.fullstartdate = firstGroup(P_FULLSTARTDATE, obj);
+            info.enddate = firstGroup(P_ENDDATE, obj);
+            if (!matchesMarket(info, market)) {
+                continue;
+            }
             if (info.startdate == null || info.startdate.length() != 8) {
                 continue;
             }
@@ -165,6 +208,48 @@ public final class Bing {
             }
             out.add(info);
         }
+    }
+
+    /** True when the image URL belongs to the requested market (e.g. _EN-GB or _ZH-CN). */
+    public static boolean matchesMarket(Info info, String market) {
+        if (info == null || info.urlbase == null || market == null) {
+            return false;
+        }
+        return imageKey(info.urlbase).length() > 0
+                && info.urlbase.toUpperCase(Locale.US)
+                .contains("_" + market.toUpperCase(Locale.US));
+    }
+
+    /** Stable image identity shared by all localized market variants. */
+    public static String imageKey(String urlbase) {
+        if (urlbase == null) {
+            return "";
+        }
+        int start = urlbase.indexOf("OHR.");
+        if (start < 0) {
+            return "";
+        }
+        String identity = urlbase.substring(start);
+        return identity.replaceFirst("_([A-Z]{2}(-[A-Z]{2})?|ROW)\\d*$", "");
+    }
+
+    /** Local calendar date of a market image (fullstartdate is the market's UTC midnight). */
+    public static String localDate(Info info, String region) {
+        if (info == null) {
+            return "";
+        }
+        if (info.fullstartdate != null && info.fullstartdate.length() == 12) {
+            try {
+                SimpleDateFormat utc = new SimpleDateFormat("yyyyMMddHHmm", Locale.US);
+                utc.setTimeZone(TimeZone.getTimeZone("UTC"));
+                Date date = utc.parse(info.fullstartdate);
+                SimpleDateFormat local = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                local.setTimeZone(TimeZone.getTimeZone(Config.timeZoneForRegion(region)));
+                return local.format(date);
+            } catch (ParseException ignored) {
+            }
+        }
+        return info.dateForDisplay();
     }
 
     /** Full 3840x2160 UHD image, untouched. */

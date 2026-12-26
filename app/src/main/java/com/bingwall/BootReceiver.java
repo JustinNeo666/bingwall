@@ -18,10 +18,15 @@ public class BootReceiver extends BroadcastReceiver {
 
         Alarms.scheduleAll(context);
         CatchUpJobService.schedule(context);
-        AutoCacheJobService.scheduleIfNeeded(context);
+        if (Config.get(context).hasRegion()) {
+            AutoCacheJobService.scheduleIfNeeded(context);
+        }
+        DailyCacheJobService.scheduleDailyIfNeeded(context);
 
         State st = State.load(context.getFilesDir());
-        if (!Config.get(context).manualMode() && !Updater.today().equals(st.appliedDate)) {
+        if (!Config.get(context).manualMode()
+                && (!Updater.today(context).equals(st.appliedDate)
+                || !Config.get(context).regionOrChina().equals(st.region))) {
             // Device was off / alarm lost: refresh shortly after boot. Going
             // through an exact alarm also puts us on the temporary allowlist.
             Log.i("BootReceiver", "not applied today yet (was " + st.appliedDate

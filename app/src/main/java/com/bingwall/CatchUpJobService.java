@@ -62,7 +62,8 @@ public class CatchUpJobService extends JobService {
                     // Cheap check first: avoid waking the network on every job run
                     // when today's wallpaper is already in place.
                     State st = State.load(app.getFilesDir());
-                    if (Updater.today().equals(st.appliedDate)) {
+                    if (Updater.today(app).equals(st.appliedDate)
+                            && Config.get(app).regionOrChina().equals(st.region)) {
                         Log.i("CatchUpJob", "today's wallpaper already applied, skip");
                         Alarms.scheduleAll(app);
                     } else {

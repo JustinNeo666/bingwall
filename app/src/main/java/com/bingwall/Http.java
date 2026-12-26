@@ -37,7 +37,13 @@ public final class Http {
      * system's 60 s broadcast window.
      */
     public static String getString(String url, int maxBytes, long deadline) throws IOException {
-        HttpURLConnection conn = open(url, deadline);
+        return getString(url, maxBytes, deadline, "zh-CN,zh;q=0.9,en;q=0.8");
+    }
+
+    /** Variant with an explicit Accept-Language header for localized market metadata. */
+    public static String getString(String url, int maxBytes, long deadline,
+                                   String acceptLanguage) throws IOException {
+        HttpURLConnection conn = open(url, deadline, acceptLanguage);
         try {
             int code = conn.getResponseCode();
             if (code != HttpURLConnection.HTTP_OK) {
@@ -78,7 +84,7 @@ public final class Http {
      */
     public static long download(String url, File dest, long maxBytes, long deadline)
             throws IOException {
-        HttpURLConnection conn = open(url, deadline);
+        HttpURLConnection conn = open(url, deadline, "zh-CN,zh;q=0.9,en;q=0.8");
         File part = new File(dest.getParentFile(), dest.getName() + ".part."
                 + Thread.currentThread().getId() + "." + System.nanoTime());
         try {
@@ -128,7 +134,8 @@ public final class Http {
         }
     }
 
-    private static HttpURLConnection open(String url, long deadline) throws IOException {
+    private static HttpURLConnection open(String url, long deadline, String acceptLanguage)
+            throws IOException {
         String current = url;
         for (int redirect = 0; ; redirect++) {
             long remaining = deadline - System.currentTimeMillis();
@@ -142,7 +149,9 @@ public final class Http {
             conn.setReadTimeout((int) Math.max(5000L, Math.min(READ_TIMEOUT_MS, remaining)));
             conn.setRequestProperty("User-Agent", USER_AGENT);
             conn.setRequestProperty("Accept", "*/*");
-            conn.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7");
+            conn.setRequestProperty("Accept-Language",
+                    acceptLanguage == null || acceptLanguage.length() == 0
+                            ? "zh-CN,zh;q=0.9,en;q=0.8" : acceptLanguage);
             conn.setRequestProperty("Cache-Control", "no-cache");
             conn.setRequestProperty("Connection", "close");
             int code = conn.getResponseCode();

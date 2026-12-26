@@ -6,32 +6,36 @@
 
 Bring the daily Bing wallpaper to your Android device automatically, or pick one manually from Bing's history. Works with root (Magisk module) and without root.
 
-Current version: **2.1.0** (versionCode `20010`)  
+Current version: **2.2.0** (versionCode `20020`, GitHub pre-release)  
 Author: **JustinNeo**  
 Licence: [MIT](LICENSE)
 
 ### Features
 
-- **Daily auto-update**: applies the Bing wallpaper daily at 00:00:03; retries on failure, uses backup alarms and reschedules after boot/time changes; catches up on today's missing wallpaper when the app is opened.
+- **Daily auto-update**: applies the Bing wallpaper daily at 00:00:03 in the selected market's local time (Asia/Shanghai for Mainland China, Europe/London with DST for the United Kingdom); retries on failure using only that market, uses backup alarms and reschedules after boot/time/region changes; catches up on today's missing wallpaper when the app is opened.
+- **Market-local dates**: displayed dates, the applied date, retry budgets and daily cache target use the selected market's local calendar date, derived from Bing's UTC `fullstartdate`.
 - **Manual selection**: browse Bing wallpaper history; apply one or many, select all, cache all qualities, and delete old cache entries.
 - **Multi-quality cache**: fill-screen / landscape original / portrait 1080×1920; saves the wallpaper title, copyright, host, and urlbase when caching.
 - **Apply targets**: home screen, lock screen, or both; home and lock screen can keep separate selections and rotate independently.
-- **Auto cache**: after an upgrade, caches about 15 days of the current Bing history in all qualities; when auto cache is enabled, each successful daily update also adds that day's wallpaper to the manual list.
+- **Auto cache**: after an upgrade, caches about 15 days of the current Bing history in all qualities (one-shot best-effort; no endless background retries). When auto cache is enabled, the app also caches each day's current image in all three qualities, including in manual-wallpaper mode, without replacing the current manual wallpaper. While the app is actually in the foreground it may retry until complete; in the background it makes at most three attempts per market day, five minutes apart.
 - **UI**: Material 3 Expressive Compose UI with light/dark support; Android 12+ follows the system wallpaper for Monet dynamic colour; predictive back animation (can be disabled in Settings).
-- **Language**: the UI, dialogs, Toasts and background status messages are available in Simplified Chinese and British English. The app follows the system language by default (Chinese system languages use Simplified Chinese; everything else uses English); Settings offers Follow system / 简体中文 / English and applies the choice immediately.
+- **Country and region**: Settings offers only **Mainland China** and **United Kingdom**. The choice is mandatory on first launch after a fresh install or upgrade, and it binds the app UI language (Simplified Chinese or British English), Bing market (zh-CN or en-GB), wallpaper title/copyright language and daily time zone. The UK market uses www.bing.com + en-GB; China keeps the Chinese Bing route + zh-CN; wrong-market data is not accepted.
+- **Localized cached titles**: each cached entry keeps a Chinese and a British English title/copyright. Titles are refreshed by matching the Bing OHR image identity against the current market history; if no title exists for the current region, the app shows Cached wallpaper / 已缓存壁纸 instead of the other language's title. No machine translation is used.
 - **Bilingual module prompts**: Magisk installer, Action, CLI, status and self-test prompts are always printed in Simplified Chinese and English; log bodies are not translated.
 - **Dual-screen switch**: when the target is home + lock screen, the home screen is applied first and the lock screen immediately after; no 5-second wait.
 - **Background permissions**: checks battery optimisation and OEM auto-start; AOSP-like systems without an OEM auto-start entry only require battery optimisation; the permission dialog supports “Don't remind again”.
 - **Magisk module**: configures appops, Doze whitelist, and standby bucket; provides a module Action button and daemon; module scripts stay compatible with 1.2.x.
-- **Upgrade compatible**: package `com.bingwall` and the signing certificate match 1.x; the same-signed APK can be installed over 1.2.3/1.2.4 and 2.0.0, keeping old settings and manual cache.
+- **Upgrade compatible**: package `com.bingwall` and the signing certificate match 1.x; the same-signed APK can be installed over 1.2.3/1.2.4 and 2.0.0/2.1.0, keeping old settings and manual cache. 2.2.0 migrates legacy cache/state date keys in place; back up app data before upgrading if you may roll back.
 
-### Local release artifacts (2.1.0)
+### Release artifacts (2.2.0 pre-release)
 
-2.1.0 is built locally and has not been pushed to GitHub; there is no 2.1.0 GitHub Release. The 2.0.0 release and its assets remain available for rollback.
+2.2.0 is published on GitHub as a pre-release (`v2.2.0`); 2.0.0 remains the latest stable release. The local release folder and the 2.1.0 artifacts are retained for rollback.
 
-- Non-root: `BingWall-App-2.1.0.apk`, install directly.
-- Root: `BingWall-Magisk-2.1.0.zip`, flash in Magisk. The module embeds the same APK and configures background permissions; reboot after flashing.
-- Source: `bingwall-2.1.0-source.zip`.
+GitHub pre-release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.2.0
+
+- Non-root: `BingWall-App-2.2.0.apk`, install directly.
+- Root: `BingWall-Magisk-2.2.0.zip`, flash in Magisk. The module embeds the same APK and configures background permissions; reboot after flashing.
+- Source: `bingwall-2.2.0-source.zip`.
 - Checksums: `SHA256SUMS.txt`.
 
 Requirements: Android 7.0+ (minSdk 24). targetSdk stays at 30 to preserve the 1.x exact-alarm and background behaviour.
@@ -40,9 +44,9 @@ Requirements: Android 7.0+ (minSdk 24). targetSdk stays at 30 to preserve the 1.
 
 - Non-root: install the new APK over the old one (same package and signature); data is preserved.
 - Root: flash the new module zip in Magisk; the module reinstalls the embedded APK.
-- Back up the old app/module and data before upgrading to 2.1.0.
+- Back up the old app/module and data before upgrading to 2.2.0.
 - Release builds are signed with the project's own signing key. APKs built from source with a different key cannot be installed over the release package.
-- Rollback: reinstall the 2.0.0 APK and flash the 2.0.0 module zip. The package name and signing key are unchanged, so data is preserved. Locally, the `v2.0.0` and `pre-2.1.0` Git tags and the `2.0-Release` folder are kept as rollback points. The 2.1.0 work is on the local `dev/2.1.0` branch; `main` remains at 2.0.0.
+- Rollback: the package name and signing key are unchanged, so 2.2.0 installs over 2.0.0/2.1.0. 2.2.0 migrates legacy cache/state date keys in place; for an exact rollback to 2.1.0, restore the pre-upgrade app-data backup together with the 2.1.0 APK. Local rollback points include the `pre-2.2.0` and `v2.1.0` Git tags, the intact local `2.1-Release` folder (with a pre-2.2.0 backup), and `v2.0.0`/`2.0-Release` for 2.0.0. The 2.2.0 code is on `main` and tagged `v2.2.0`; 2.0.0 remains the latest stable release. Local tags `pre-2.2.0`/`v2.1.0` and local release backups are retained.
 
 ### Build
 
@@ -111,12 +115,14 @@ Main sources:
 - `app/src/main/java/com/bingwall/BingWallApp.kt`: Compose UI
 - `app/src/main/java/com/bingwall/AppController.kt`: UI state and action controller
 - `app/src/main/java/com/bingwall/*.java`: 1.2.4 business layer (updates, alarms, manual cache, wallpaper setting, etc.)
-- `app/src/main/java/com/bingwall/L10n.kt` and `BingWallApplication.kt`: app-level language resolution and the background-safe localisation helper
+- `app/src/main/java/com/bingwall/L10n.kt` and `BingWallApplication.kt`: region-bound locale resolution, the background-safe localisation helper, foreground tracking and daily-cache lifecycle hooks
+- `app/src/main/java/com/bingwall/DailyCacheJobService.java`: foreground/background daily auto-cache retry scheduling
 - `app/src/main/res/values/strings.xml` and `values-zh-rCN/strings.xml`: British English and Simplified Chinese strings
 - `module/`: Magisk module scripts and metadata
 
 ### Documentation
 
+- [2.2.0 release notes](docs/更新说明-2.2.0.md)
 - [2.1.0 release notes](docs/更新说明-2.1.0.md)
 - [2.0.0 release notes](docs/更新说明-2.0.0.md)
 - [Version history](docs/版本记录.md)
@@ -124,7 +130,10 @@ Main sources:
 
 ### Known notes
 
-- The app supports Simplified Chinese and British English. The default follows the system language: Chinese system languages use Simplified Chinese, and all other languages use English.
+- The app supports Simplified Chinese and British English, bound to the selected country/region. The UK region uses the `en-GB` Bing market; the mainland China region uses `zh-CN`.
+- On a mainland-China network, Bing may force UK requests back to Chinese data. The app does not bypass this and rejects wrong-market data; UK titles/images may be unavailable or show `Cached wallpaper`.
+- Old cached images keep their Chinese titles and may receive British English titles only from current `en-GB` history. If no title is available for the selected region, the localized `Cached wallpaper` / `已缓存壁纸` placeholder is shown; titles are not translated.
+- 2.2.0 migrates legacy date keys and cache files in place; back up app data before upgrading and restore the backup as well as the APK when rolling back to 2.1.0.
 - A last-result line written by an older version or in another language is not machine-translated; the Home page labels it as recorded in another language until the next update.
 - Magisk module prompts are bilingual; log bodies and app data returned by the ContentProvider are not translated.
 - The APK is about 1.3 MB because of Compose UI (1.x was about 57 KB).
@@ -143,32 +152,36 @@ Main sources:
 
 自动应用每日必应壁纸，也可以手动从必应历史中挑选壁纸。支持 root（Magisk 模块）和免 root 两种用法。
 
-当前版本：**2.1.0**（versionCode `20010`）  
+当前版本：**2.2.0**（versionCode `20020`，GitHub 预发布）  
 作者：**JustinNeo**  
 许可证：[MIT](LICENSE)
 
 ### 功能
 
-- **每日自动更新**：每天 00:00:03 自动更新壁纸；失败重试、备份闹钟，开机/时区变化后重新排程；打开 App 时会补更当天缺失的壁纸。
+- **每日自动更新**：在所选市场当地 0 点 + 3 秒自动更新（中国大陆 `Asia/Shanghai`，英国 `Europe/London` 并自动处理夏令时）；失败后只按同一市场重试，使用备份闹钟，开机/时区/地区变化后重新排程；打开 App 时会补更当天缺失的壁纸。
+- **市场当地日期**：首页/手动列表日期、已应用日期、重试预算和每日缓存目标都使用所选市场的当地日期（由必应 UTC `fullstartdate` 换算）。
 - **手动选择**：浏览必应历史壁纸，支持单张应用、多张轮换、全选、缓存全部画质、删除旧缓存。
 - **多画质缓存**：填满屏幕 / 横版原图 / 竖版 1080×1920；缓存图片时同时保存壁纸名称、版权和来源信息。
 - **应用位置**：主屏、锁屏或两者；主屏/锁屏可以分别保存选择并独立轮换。
-- **自动缓存**：升级后自动缓存必应当前历史约 15 天的全部画质；自动缓存开启时，每日更新成功后会把当天壁纸缓存进手动列表。
+- **自动缓存**：升级后自动缓存必应当前历史约 15 天的全部画质（一次性尽力而为，不无限后台重试）；自动缓存开启时，每天还会缓存所选市场当天壁纸的三种画质并保存标题/版权，手动壁纸模式下同样执行且不替换当前手动壁纸。App 真正在前台时可以一直重试到完成；退到后台后每个市场日最多三次，每次间隔五分钟。
 - **界面**：Material 3 Expressive Compose UI，支持深色/浅色；Android 12+ 跟随系统壁纸的莫奈取色；支持预测式返回动画（可在设置中关闭）。
-- **多语言**：界面、对话框、Toast 和后台状态文案支持简体中文与英式英语；默认跟随系统（中文系统语言使用简体中文，其他系统语言回退英文）；设置页提供跟随系统 / 简体中文 / English，选择后立即生效。
+- **国家与地区**：设置页只提供**中国大陆**与**英国**。全新安装或升级后首次打开必须选择，并与界面语言（简体中文/英式英语）、必应市场（zh-CN/en-GB）、壁纸标题/版权语言及每日换图时区强绑定。英国区使用 www.bing.com + en-GB；中国区继续使用中国区路由 + zh-CN；不接受错市场数据。
+- **按地区保存缓存标题**：每个缓存条目分别保存中文与英式英语标题/版权。切换地区时按必应 OHR 图片标识从当前市场历史刷新；当前地区没有标题时显示 `Cached wallpaper` / `已缓存壁纸`，不回退显示另一种语言的旧标题；不做机器翻译。
 - **模块提示双语**：Magisk 安装器、操作按钮、命令行、状态和自检提示始终同时输出简体中文与英文；日志正文不翻译。
 - **双屏切换**：目标为主屏 + 锁屏时，先换主屏、立即换锁屏，不再等待 5 秒。
 - **后台权限**：检测电池优化和厂商自启动；没有厂商自启动入口的类原生系统只检查电池优化；权限弹窗支持“不再提示”。
 - **Magisk 模块**：配置 appops、Doze 白名单、standby bucket，提供模块 Action 按钮和 daemon；模块脚本与 1.2.x 保持兼容。
-- **升级兼容**：包名 `com.bingwall`、签名与 1.x 一致；同签名 APK 可覆盖安装 1.2.3/1.2.4 和 2.0.0，旧设置和手动缓存保留。
+- **升级兼容**：包名 `com.bingwall`、签名与 1.x 一致；同签名 APK 可覆盖安装 1.2.3/1.2.4 和 2.0.0/2.1.0，旧设置和手动缓存保留。2.2.0 会就地迁移旧缓存/状态日期键；如可能回滚，请先备份 App 数据。
 
-### 本地 2.1.0 发布产物
+### 2.2.0 发布产物（GitHub 预发布）
 
-2.1.0 仅在本地构建，尚未推送到 GitHub，也没有 2.1.0 的 GitHub Release。2.0.0 的发布包及其附件仍保留，可用于回滚。
+2.2.0 已作为 GitHub 预发布（标签 `v2.2.0`）发布；2.0.0 仍为最新稳定版。本地发布目录和 2.1.0 产物继续保留用于回滚。
 
-- 免 root：`BingWall-App-2.1.0.apk`，直接安装。
-- root：`BingWall-Magisk-2.1.0.zip`，在 Magisk 中刷入。模块内置同一个 APK，并配置后台权限；刷入后重启即可。
-- 源码包：`bingwall-2.1.0-source.zip`。
+GitHub 预发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.2.0
+
+- 免 root：`BingWall-App-2.2.0.apk`，直接安装。
+- root：`BingWall-Magisk-2.2.0.zip`，在 Magisk 中刷入。模块内置同一个 APK，并配置后台权限；刷入后重启即可。
+- 源码包：`bingwall-2.2.0-source.zip`。
 - 校验文件：`SHA256SUMS.txt`。
 
 系统要求：Android 7.0+（minSdk 24）。targetSdk 保持 30，用于保留 1.x 的精确闹钟和后台行为。
@@ -177,9 +190,9 @@ Main sources:
 
 - 免 root：用新 APK 覆盖安装（相同包名和签名），数据保留。
 - root：用 Magisk 刷入新模块 zip，模块会重新安装内置 APK。
-- 升级到 2.1.0 前建议先备份旧 App/模块和数据。
+- 升级到 2.2.0 前建议先备份旧 App/模块和数据。
 - 发布包使用项目自己的签名密钥签名；从源码自行构建的包签名不同，不能覆盖安装发布包。
-- 回滚：重新安装 2.0.0 的 APK 并刷入 2.0.0 模块 zip；包名和签名密钥不变，数据保留。本地的 `v2.0.0`、`pre-2.1.0` Git 标签和 `2.0-Release` 目录均保留作回滚点；2.1.0 开发在本地 `dev/2.1.0` 分支，`main` 仍停在 2.0.0。
+- 回滚：包名与签名密钥不变，2.2.0 可覆盖安装 2.0.0/2.1.0。2.2.0 会就地迁移旧缓存/状态日期键；若要完整回退到 2.1.0，请同时恢复升级前的 App 数据备份与 2.1.0 APK。本地回滚点包括 `pre-2.2.0` 与 `v2.1.0` Git 标签、完整的本地 `2.1-Release`（含 2.2.0 发布前备份），以及 `v2.0.0`/`2.0-Release`。2.2.0 代码位于 `main` 并打了 `v2.2.0` 预发布标签；2.0.0 仍为最新稳定版。本地 `pre-2.2.0`/`v2.1.0` 标签和本地发布备份继续保留。
 
 ### 构建
 
@@ -248,12 +261,14 @@ LICENSE
 - `app/src/main/java/com/bingwall/BingWallApp.kt`：Compose UI
 - `app/src/main/java/com/bingwall/AppController.kt`：界面状态与操作控制器
 - `app/src/main/java/com/bingwall/*.java`：1.2.4 业务层（更新、闹钟、手动缓存、壁纸设置等）
-- `app/src/main/java/com/bingwall/L10n.kt` 与 `BingWallApplication.kt`：应用级语言解析，以及后台可用的本地化辅助工具
+- `app/src/main/java/com/bingwall/L10n.kt` 与 `BingWallApplication.kt`：地区绑定的语言解析、后台可用的本地化辅助工具、前台状态跟踪与每日缓存生命周期钩子
+- `app/src/main/java/com/bingwall/DailyCacheJobService.java`：前台/后台每日自动缓存重试调度
 - `app/src/main/res/values/strings.xml` 与 `values-zh-rCN/strings.xml`：英式英语与简体中文文案
 - `module/`：Magisk 模块脚本与元数据
 
 ### 文档
 
+- [2.2.0 更新说明](docs/更新说明-2.2.0.md)
 - [2.1.0 更新说明](docs/更新说明-2.1.0.md)
 - [2.0.0 更新说明](docs/更新说明-2.0.0.md)
 - [版本记录](docs/版本记录.md)
@@ -261,7 +276,10 @@ LICENSE
 
 ### 已知说明
 
-- App 支持简体中文与英式英语，默认跟随系统：中文系统语言使用简体中文，其他系统语言回退英文。
+- App 支持简体中文与英式英语，并与所选国家/地区绑定：英国区使用 `en-GB` 必应市场，中国大陆区使用 `zh-CN`。
+- 中国大陆网络下，必应可能把英国区请求强制回中文数据；App 不做绕过，会拒绝错市场数据，英国区壁纸/标题可能暂不可用或显示 `Cached wallpaper`。
+- 旧缓存保留中文标题，只有目标市场当前历史提供英文标题时才会补上英文；当前地区没有可用标题时显示本地化占位 `Cached wallpaper` / `已缓存壁纸`，不做翻译。
+- 2.2.0 会就地迁移旧日期键与缓存文件；升级前请备份 App 数据，回滚到 2.1.0 时需同时恢复该备份。
 - 旧版本或其他语言写入的“最近结果”不会机器翻译；首页会标注“上次结果以其他语言记录”，直到下一次更新刷新。
 - Magisk 模块提示固定中英双语；日志正文和 App ContentProvider 返回的数据不翻译。
 - APK 因 Compose UI 约 1.3 MB（1.x 约 57 KB）。

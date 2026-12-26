@@ -3,6 +3,11 @@ package com.bingwall;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
+
 /** User-tunable settings (stored in the app's private SharedPreferences). */
 public final class Config {
 
@@ -112,6 +117,103 @@ public final class Config {
     public static final String LANGUAGE_SYSTEM = "system";
     public static final String LANGUAGE_ZH = "zh-CN";
     public static final String LANGUAGE_EN = "en-GB";
+    public static final String KEY_REGION = "country_region";
+    public static final String REGION_CN = "CN";
+    public static final String REGION_GB = "GB";
+    public static final String KEY_DAILY_CACHE_DAY = "daily_cache_day";
+    public static final String KEY_DAILY_CACHE_DONE = "daily_cache_done";
+    public static final String KEY_DAILY_CACHE_BG_ATTEMPTS = "daily_cache_bg_attempts";
+    public static final String KEY_DAILY_CACHE_NEXT_AT = "daily_cache_next_at";
+    public static final String KEY_MANUAL_LOCAL_DATE = "manual_local_date_v2";
+
+    /** Selected country/region; empty until the user chooses one. */
+    public String region() {
+        String value = prefs.getString(KEY_REGION, "");
+        if (REGION_CN.equals(value) || REGION_GB.equals(value)) {
+            return value;
+        }
+        return "";
+    }
+
+    public boolean hasRegion() {
+        return region().length() > 0;
+    }
+
+    public void setRegion(String region) {
+        if (REGION_CN.equals(region) || REGION_GB.equals(region)) {
+            prefs.edit().putString(KEY_REGION, region).apply();
+        }
+    }
+
+    /** Fallback for background work before the first region prompt has been answered. */
+    public String regionOrChina() {
+        String value = region();
+        return value.length() == 0 ? REGION_CN : value;
+    }
+
+    public static String marketForRegion(String region) {
+        return REGION_GB.equals(region) ? "en-GB" : "zh-CN";
+    }
+
+    public static String timeZoneForRegion(String region) {
+        return REGION_GB.equals(region) ? "Europe/London" : "Asia/Shanghai";
+    }
+
+    public static String todayForRegion(String region) {
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        format.setTimeZone(TimeZone.getTimeZone(timeZoneForRegion(region)));
+        return format.format(new Date());
+    }
+
+    public String dailyCacheDay() {
+        return prefs.getString(KEY_DAILY_CACHE_DAY, "");
+    }
+
+    public void setDailyCacheDay(String day) {
+        prefs.edit().putString(KEY_DAILY_CACHE_DAY, day == null ? "" : day).apply();
+    }
+
+    public String dailyCacheDone() {
+        return prefs.getString(KEY_DAILY_CACHE_DONE, "");
+    }
+
+    public void setDailyCacheDone(String day) {
+        prefs.edit().putString(KEY_DAILY_CACHE_DONE, day == null ? "" : day).apply();
+    }
+
+    public int dailyCacheBackgroundAttempts() {
+        return prefs.getInt(KEY_DAILY_CACHE_BG_ATTEMPTS, 0);
+    }
+
+    public void setDailyCacheBackgroundAttempts(int attempts) {
+        prefs.edit().putInt(KEY_DAILY_CACHE_BG_ATTEMPTS, Math.max(0, attempts)).apply();
+    }
+
+    public long dailyCacheNextAt() {
+        return prefs.getLong(KEY_DAILY_CACHE_NEXT_AT, 0L);
+    }
+
+    public void setDailyCacheNextAt(long at) {
+        prefs.edit().putLong(KEY_DAILY_CACHE_NEXT_AT, Math.max(0L, at)).apply();
+    }
+
+    public void resetDailyCacheState() {
+        prefs.edit()
+                .remove(KEY_DAILY_CACHE_DAY)
+                .remove(KEY_DAILY_CACHE_DONE)
+                .remove(KEY_DAILY_CACHE_BG_ATTEMPTS)
+                .remove(KEY_DAILY_CACHE_NEXT_AT)
+                .apply();
+    }
+
+    /** Whether the legacy CN date labels (UTC startdate) were moved to local market dates. */
+    public boolean manualLocalDatesMigrated() {
+        return prefs.getBoolean(KEY_MANUAL_LOCAL_DATE, false);
+    }
+
+    public void setManualLocalDatesMigrated(boolean migrated) {
+        prefs.edit().putBoolean(KEY_MANUAL_LOCAL_DATE, migrated).apply();
+    }
 
     /** Automatically pre-cache the current Bing history after an app upgrade. */
     public boolean autoCacheEnabled() {

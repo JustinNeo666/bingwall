@@ -11,10 +11,10 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Small app-level localization helper.
  *
- * The app supports English (British) and Simplified Chinese. "Follow system"
- * maps any Chinese system language to Simplified Chinese; every other system
- * language falls back to English. The Activity base context is wrapped with
- * the resolved locale so Compose string resources follow the same rules.
+ * The app supports English (British) and Simplified Chinese. The selected
+ * country/region directly decides the locale; until the first region prompt is
+ * answered, the legacy language preference (or the system language) is used
+ * only to render that prompt.
  */
 object L10n {
 
@@ -38,13 +38,18 @@ object L10n {
     }
 
     fun effectiveLocale(context: Context): Locale {
-        return when (Config.get(context).language()) {
-            Config.LANGUAGE_ZH -> Locale.SIMPLIFIED_CHINESE
-            Config.LANGUAGE_EN -> Locale.UK
-            else -> if (systemLocale().language == "zh") {
-                Locale.SIMPLIFIED_CHINESE
-            } else {
-                Locale.UK
+        val config = Config.get(context)
+        return when (config.region()) {
+            Config.REGION_CN -> Locale.SIMPLIFIED_CHINESE
+            Config.REGION_GB -> Locale.UK
+            else -> when (config.language()) {
+                Config.LANGUAGE_ZH -> Locale.SIMPLIFIED_CHINESE
+                Config.LANGUAGE_EN -> Locale.UK
+                else -> if (systemLocale().language == "zh") {
+                    Locale.SIMPLIFIED_CHINESE
+                } else {
+                    Locale.UK
+                }
             }
         }
     }
@@ -104,9 +109,10 @@ object L10n {
     }
 
     fun wallpaperTitle(context: Context, entry: ManualEntry): String {
-        val title = entry.title
+        val region = Config.get(context).region()
+        val title = entry.titleFor(region)
         return when {
-            title.isNullOrEmpty() -> get(context, R.string.default_wallpaper_title)
+            title.isNullOrEmpty() -> get(context, R.string.cached_wallpaper_placeholder)
             title == ManualEntry.PLACEHOLDER_TITLE -> get(context, R.string.cached_wallpaper_placeholder)
             else -> title
         }

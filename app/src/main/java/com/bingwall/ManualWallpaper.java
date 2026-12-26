@@ -214,8 +214,9 @@ public final class ManualWallpaper {
         WallpaperSetter.Outcome outcome = WallpaperSetter.set(context, file, target);
 
         State st = State.load(context.getFilesDir());
-        st.appliedDate = Updater.today();
+        st.appliedDate = Updater.today(context);
         st.appliedAt = System.currentTimeMillis();
+        st.region = Config.get(context).regionOrChina();
         st.startdate = entry.startdate;
         st.host = entry.host == null ? "" : entry.host;
         st.urlbase = entry.urlbase == null ? "" : entry.urlbase;
@@ -225,7 +226,7 @@ public final class ManualWallpaper {
         st.width = dim[0];
         st.height = dim[1];
         st.imageMode = mode;
-        st.copyright = entry.copyright == null ? "" : entry.copyright;
+        st.copyright = entry.copyrightFor(Config.get(context).regionOrChina());
         st.lastAttemptAt = st.appliedAt;
         st.retryCount = 0;
         st.lastError = "";
@@ -420,15 +421,38 @@ public final class ManualWallpaper {
     /** Fetch Bing's currently downloadable history and fill all three qualities. */
     public static CacheResult cacheBingHistoryAllQualities(Context context, long deadline)
             throws IOException {
-        List<Bing.Info> history = Bing.fetchHistory(deadline);
+        String region = Config.get(context).regionOrChina();
+        List<Bing.Info> history = Bing.fetchHistory(Config.marketForRegion(region), deadline);
         List<ManualEntry> entries = new ArrayList<>();
         for (Bing.Info i : history) {
             if (i == null || i.startdate == null || i.startdate.length() == 0) {
                 continue;
             }
-            entries.add(new ManualEntry(i.startdate, i.host, i.urlbase, i.title, i.copyright));
+            entries.add(ManualEntry.fromBing(i, region));
         }
         return cacheAllQualities(context, entries, deadline);
+    }
+
+    /**
+     * Cache today's image for the selected market. Returns a complete result only
+     * when all three quality variants were written. Used by the daily
+     * auto-cache job; does not change the applied wallpaper.
+     */
+    public static CacheResult cacheDailyForRegion(Context context, String region, long deadline)
+            throws IOException {
+        String market = Config.marketForRegion(region);
+        Bing.Info info = Bing.fetchAny(market, deadline);
+        if (info == null || info.startdate == null || info.startdate.length() == 0) {
+            throw new IOException("no current Bing image");
+        }
+        String localDate = Bing.localDate(info, region);
+        if (!Config.todayForRegion(region).equals(localDate)) {
+            throw new IOException("Bing image for this market day is not available yet");
+        }
+        ManualEntry entry = ManualEntry.fromBing(info, region);
+        List<ManualEntry> one = new ArrayList<>();
+        one.add(entry);
+        return cacheAllQualities(context, one, deadline);
     }
 
     /**
@@ -537,10 +561,97 @@ public final class ManualWallpaper {
         if ((entry.title == null || entry.title.length() == 0)
                 && (entry.host == null || entry.host.length() == 0)
                 && (entry.urlbase == null || entry.urlbase.length() == 0)
-                && (entry.copyright == null || entry.copyright.length() == 0)) {
+                && (entry.copyright == null || entry.copyright.length() == 0)
+                && (entry.titleEn == null || entry.titleEn.length() == 0)
+                && (entry.copyrightEn == null || entry.copyrightEn.length() == 0)) {
             return;
         }
         ManualStore.saveMeta(context, entry);
+    }
+
+    /**
+     * Title/copyright backfill for the selected market: whenever Bing still
+     * publishes an image, copy its regional title and local date onto all cached
+     * and selected entries that carry the same image identity. Older images that
+     * Bing no longer publishes keep the other language's title/placeholder.
+     */
+    public static void refreshCachedTitles(Context context, String region,
+                                           List<ManualEntry> remote) {
+        if (remote == null || remote.isEmpty()) {
+            return;
+        }
+        Map<String, ManualEntry> byImage = new HashMap<>();
+        for (ManualEntry e : remote) {
+            if (e == null) {
+                continue;
+            }
+            String key = Bing.imageKey(e.urlbase);
+            if (key.length() > 0 && !byImage.containsKey(key)) {
+                byImage.put(key, e);
+            }
+        }
+        if (byImage.isEmpty()) {
+            return;
+        }
+        Map<String, ManualEntry> meta = ManualStore.loadMeta(context);
+        List<ManualEntry> updatedMeta = new ArrayList<>();
+        for (ManualEntry e : meta.values()) {
+            if (applyRemoteMeta(context, e, region, byImage)) {
+                updatedMeta.add(e);
+            }
+        }
+        if (!updatedMeta.isEmpty()) {
+            ManualStore.saveMetaAll(context, updatedMeta);
+        }
+        for (int target = 0; target < 2; target++) {
+            List<ManualEntry> saved = target == 0
+                    ? ManualStore.load(context) : ManualStore.loadLock(context);
+            boolean changed = false;
+            for (ManualEntry e : saved) {
+                if (applyRemoteMeta(context, e, region, byImage)) {
+                    changed = true;
+                }
+            }
+            if (changed) {
+                if (target == 0) {
+                    ManualStore.save(context, saved);
+                } else {
+                    ManualStore.saveLock(context, saved);
+                }
+            }
+        }
+    }
+
+    private static boolean applyRemoteMeta(Context context, ManualEntry entry, String region,
+                                           Map<String, ManualEntry> byImage) {
+        if (entry == null) {
+            return false;
+        }
+        ManualEntry remote = byImage.get(Bing.imageKey(entry.urlbase));
+        if (remote == null) {
+            return false;
+        }
+        String title = remote.titleFor(region);
+        if (title == null || title.length() == 0 || ManualEntry.PLACEHOLDER_TITLE.equals(title)) {
+            return false;
+        }
+        boolean changed = false;
+        if (!title.equals(entry.titleFor(region))) {
+            entry.setTitleFor(region, title);
+            changed = true;
+        }
+        String copyright = remote.copyrightFor(region);
+        if (copyright != null && copyright.length() > 0
+                && !copyright.equals(entry.copyrightFor(region))) {
+            entry.setCopyrightFor(region, copyright);
+            changed = true;
+        }
+        if (remote.marketDate != null && remote.marketDate.length() == 10
+                && !remote.marketDate.equals(entry.marketDate)) {
+            entry.marketDate = remote.marketDate;
+            changed = true;
+        }
+        return changed;
     }
 
     /** Total cached bytes per wallpaper date (all quality variants). */

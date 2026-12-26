@@ -27,6 +27,8 @@ public final class State {
     public int retryCount;
     public String lastError = "";
     public String lastResult = "";
+    /** Market region that produced the current applied state; empty for legacy state. */
+    public String region = "";
     public int manual;
 
     public static State load(File dir) {
@@ -61,6 +63,7 @@ public final class State {
         s.retryCount = (int) num(p, "retryCount");
         s.lastError = p.getProperty("lastError", "");
         s.lastResult = p.getProperty("lastResult", "");
+        s.region = p.getProperty("region", "");
         s.manual = (int) num(p, "manual");
         return s;
     }
@@ -83,6 +86,7 @@ public final class State {
         p.setProperty("retryCount", String.valueOf(retryCount));
         p.setProperty("lastError", safe(lastError));
         p.setProperty("lastResult", safe(lastResult));
+        p.setProperty("region", safe(region));
         p.setProperty("manual", String.valueOf(manual));
 
         File tmp = new File(dir, FILE_NAME + ".tmp."

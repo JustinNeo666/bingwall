@@ -53,7 +53,7 @@ data class SettingsUi(
     val dailyTargetValue: Int = Config.TARGET_BOTH,
     val manualInterval: Int = 60,
     val predictiveBack: Boolean = true,
-    val language: String = Config.LANGUAGE_SYSTEM,
+    val region: String = "",
 )
 
 data class AppUiState(
@@ -79,6 +79,7 @@ class AppController(context: Context) {
     private var historyLoaded = false
     private var lastRemoteError: String? = null
     private var historyLoading = false
+    private var historyGeneration = 0
 
     val qualityOptions = listOf(
         QualityOption(R.string.mode_screen_short, Config.MODE_SCREEN),
@@ -102,7 +103,7 @@ class AppController(context: Context) {
             ),
             settings = SettingsUi(
                 dailyTarget = target,
-                language = Config.get(app).language(),
+                region = Config.get(app).region(),
             ),
         )
     }
@@ -113,11 +114,16 @@ class AppController(context: Context) {
             ManualStore.migrateLegacy(app)
             Alarms.scheduleAll(app)
             CatchUpJobService.schedule(app)
-            AutoCacheJobService.scheduleIfNeeded(app)
+            if (Config.get(app).hasRegion()) {
+                AutoCacheJobService.scheduleIfNeeded(app)
+            }
+            DailyCacheJobService.scheduleDailyIfNeeded(app)
             refreshHome()
             refreshSettings()
-            maybeCatchUpOnStart()
-            loadHistory()
+            if (Config.get(app).hasRegion()) {
+                maybeCatchUpOnStart()
+                loadHistory()
+            }
         }
     }
 
@@ -140,8 +146,9 @@ class AppController(context: Context) {
         }
     }
 
-    fun loadHistory() {
-        if (historyLoading) return
+    fun loadHistory(force: Boolean = false) {
+        if (historyLoading && !force) return
+        val generation = ++historyGeneration
         historyLoading = true
         _ui.update { it.copy(manual = it.manual.copy(loading = true, error = null)) }
         scope.launch {
@@ -149,13 +156,19 @@ class AppController(context: Context) {
             var loaded = false
             var error: String? = null
             try {
-                remote = Bing.fetchHistory(System.currentTimeMillis() + 45_000L).map {
-                    ManualEntry(it.startdate, it.host, it.urlbase, it.title, it.copyright)
+                val region = Config.get(app).regionOrChina()
+                remote = Bing.fetchHistory(
+                    Config.marketForRegion(region),
+                    System.currentTimeMillis() + 45_000L,
+                ).map {
+                    ManualEntry.fromBing(it, region)
                 }
+                ManualWallpaper.refreshCachedTitles(app, region, remote)
                 loaded = true
             } catch (t: Throwable) {
                 error = t.message ?: L10n.get(app, R.string.msg_history_load_failed)
             }
+            if (generation != historyGeneration) return@launch
             remoteEntries = remote
             historyLoaded = loaded
             lastRemoteError = error
@@ -227,9 +240,11 @@ class AppController(context: Context) {
         Config.get(app).setAutoCacheEnabled(enabled)
         if (enabled) {
             AutoCacheJobService.scheduleIfNeeded(app)
+            DailyCacheJobService.onAutoCacheSettingChanged(app)
             postMessage(L10n.get(app, R.string.msg_auto_cache_enabled))
         } else {
             AutoCacheJobService.cancel(app)
+            DailyCacheJobService.onAutoCacheSettingChanged(app)
             postMessage(L10n.get(app, R.string.msg_auto_cache_disabled))
         }
         refreshHomeOnly()
@@ -425,7 +440,8 @@ class AppController(context: Context) {
     private fun maybeCatchUpOnStart() {
         if (Config.get(app).manualMode()) return
         val state = State.load(app.filesDir)
-        if (Updater.today() == state.appliedDate) return
+        if (Updater.today(app) == state.appliedDate
+            && Config.get(app).regionOrChina() == state.region) return
         runExclusive(L10n.get(app, R.string.msg_catching_up)) {
             try {
                 Updater.run(app, "ui-start", false, 45_000L)
@@ -533,7 +549,8 @@ class AppController(context: Context) {
         if (current != null) {
             startdate = current.startdate
             title = L10n.wallpaperTitle(app, current)
-            if (current.copyright.isNotBlank()) copyright = current.copyright
+            val localCopyright = current.copyrightFor(cfg.regionOrChina())
+            if (localCopyright.isNotBlank()) copyright = localCopyright
         }
         val nextAt = cfg.nextAlarmMillis()
         val nextText = if (nextAt > 0L) {
@@ -564,7 +581,8 @@ class AppController(context: Context) {
                     cachedCount = sizes.size,
                     manualMode = cfg.manualMode(),
                     manualCount = ManualStore.totalCount(app),
-                    todayUpdated = Updater.today() == state.appliedDate,
+                    todayUpdated = Updater.today(app) == state.appliedDate
+                        && cfg.regionOrChina() == state.region,
                 ),
             )
         }
@@ -580,7 +598,7 @@ class AppController(context: Context) {
                     dailyTargetValue = cfg.dailyTarget(),
                     manualInterval = cfg.manualInterval(),
                     predictiveBack = cfg.predictiveBackEnabled(),
-                    language = cfg.language(),
+                    region = cfg.region(),
                 ),
             )
         }
@@ -606,6 +624,19 @@ class AppController(context: Context) {
             if (seen.add(date)) {
                 merged.add(meta[date] ?: ManualEntry(date, "", "", ManualEntry.PLACEHOLDER_TITLE, ""))
             }
+        }
+        // Remote entries only carry the current market's title. Fill the other
+        // region's saved title/copyright (and any missing identity fields) from
+        // the cache metadata so switching regions does not lose the old title.
+        for (entry in merged) {
+            val saved = meta[entry.startdate] ?: continue
+            if (entry.title.isBlank()) entry.title = saved.title
+            if (entry.titleEn.isBlank()) entry.titleEn = saved.titleEn
+            if (entry.copyright.isBlank()) entry.copyright = saved.copyright
+            if (entry.copyrightEn.isBlank()) entry.copyrightEn = saved.copyrightEn
+            if (entry.marketDate.isBlank()) entry.marketDate = saved.marketDate
+            if (entry.host.isBlank()) entry.host = saved.host
+            if (entry.urlbase.isBlank()) entry.urlbase = saved.urlbase
         }
         val historyDates = remoteEntries.map { it.startdate }.toSet()
         var cachedCount = 0
@@ -646,14 +677,25 @@ class AppController(context: Context) {
         _ui.update { it.copy(message = message, messageSeq = it.messageSeq + 1L) }
     }
 
-    fun onLanguageChanged() {
-        val language = Config.get(app).language()
+    fun onRegionChanged() {
+        val region = Config.get(app).region()
         _ui.update {
             it.copy(
                 message = null,
-                settings = it.settings.copy(language = language),
+                settings = it.settings.copy(region = region),
+                manual = it.manual.copy(error = null),
             )
         }
+        Alarms.scheduleAll(app)
+        AutoCacheJobService.scheduleIfNeeded(app)
+        DailyCacheJobService.onRegionChanged(app)
         refreshHomeOnly()
+        val cfg = Config.get(app)
+        if (cfg.manualMode()) {
+            loadHistory(force = true)
+        } else {
+            updateNow()
+            loadHistory(force = true)
+        }
     }
 }
