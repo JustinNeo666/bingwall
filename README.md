@@ -6,7 +6,7 @@
 
 Bring the daily Bing wallpaper to your Android device automatically, or pick one manually from Bing's history. Works with root (Magisk module) and without root.
 
-Current version: **2.3.0** (versionCode `20030`, local build; not uploaded to GitHub)<br>
+Current version: **2.3.0** (versionCode `20030`, GitHub pre-release)<br>
 Author: **JustinNeo**  
 Licence: [MIT](LICENSE)
 
@@ -27,9 +27,11 @@ Licence: [MIT](LICENSE)
 - **Magisk module**: configures appops, Doze whitelist, and standby bucket; provides a module Action button and daemon; module scripts stay compatible with 1.2.x.
 - **Upgrade compatible**: package `com.bingwall` and the signing certificate match 1.x; the same-signed APK can be installed over 1.2.3/1.2.4, 2.0.0, internal 2.1.0 builds and 2.2.0, keeping old settings and manual cache. 2.3.0 defaults to MIUIX after an upgrade (2.2.0 had no style preference); MD3E remains selectable in Settings. 2.2.0's legacy cache/state date-key migration is unchanged; back up app data before upgrading if you may roll back.
 
-### Release artifacts (2.3.0, local build)
+### Release artifacts (2.3.0 pre-release)
 
-2.3.0 is a local build and has **not** been uploaded to GitHub. The latest published GitHub release remains 2.2.0 (`v2.2.0`). 2.3.0 ports the MIUIX interface from the UI Demo into the real app: MIUIX is the default for fresh installs and upgrades, MD3E remains selectable in Settings, and all UI Demo labels and simulated data are removed. Daily alarms, manual apply, caching and permissions are still the real app implementation.
+2.3.0 is published as a GitHub **pre-release** (`v2.3.0`); the latest stable release remains 2.2.0 (`v2.2.0`). 2.3.0 ports the MIUIX interface from the UI Demo into the real app: MIUIX is the default for fresh installs and upgrades, MD3E remains selectable in Settings, and all UI Demo labels and simulated data are removed. Daily alarms, manual apply, caching and permissions are still the real app implementation.
+
+GitHub pre-release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.0
 
 - Non-root: `BingWall-App-2.3.0.apk`, install directly.
 - Root: `BingWall-Magisk-2.3.0.zip`, flash in Magisk. The module embeds the same APK and configures background permissions; reboot after flashing.
@@ -44,7 +46,7 @@ Requirements: Android 7.0+ (minSdk 24). targetSdk stays at 30 to preserve the 1.
 - Root: flash the new module zip in Magisk; the module reinstalls the embedded APK.
 - Back up the old app/module and data before upgrading to 2.3.0.
 - Release builds are signed with the project's own signing key. APKs built from source with a different key cannot be installed over the release package.
-- 2.3.0 changes neither the package name nor the signing key; 2.2.0 data and cache are kept. It adds appearance preferences, which 2.2.0 ignores, so rolling back to 2.2.0 keeps the app data. For an exact rollback to versions before 2.2.0, restore the pre-2.2.0 app-data backup together with the matching APK/module zip. 2.2.0 is the latest published GitHub release; 2.3.0 is local only.
+- 2.3.0 changes neither the package name nor the signing key; 2.2.0 data and cache are kept. It adds appearance preferences, which 2.2.0 ignores, so rolling back to 2.2.0 keeps the app data. For an exact rollback to versions before 2.2.0, restore the pre-2.2.0 app-data backup together with the matching APK/module zip. 2.2.0 is the latest stable GitHub release; 2.3.0 is a pre-release.
 
 ### Build
 
@@ -122,7 +124,7 @@ Main sources:
 
 ### Documentation
 
-- [2.3.0 local build notes](docs/更新说明-2.3.0.md)
+- [2.3.0 pre-release notes](docs/更新说明-2.3.0.md)
 - [2.2.0 release notes](docs/更新说明-2.2.0.md)
 - [2.0.0 release notes](docs/更新说明-2.0.0.md)
 - [Version history](docs/版本记录.md)
@@ -154,7 +156,7 @@ Main sources:
 
 自动应用每日必应壁纸，也可以手动从必应历史中挑选壁纸。支持 root（Magisk 模块）和免 root 两种用法。
 
-当前版本：**2.3.0**（versionCode `20030`，本地构建，尚未上传 GitHub）<br>
+当前版本：**2.3.0**（versionCode `20030`，GitHub 预发布）<br>
 作者：**JustinNeo**  
 许可证：[MIT](LICENSE)
 
@@ -175,9 +177,11 @@ Main sources:
 - **Magisk 模块**：配置 appops、Doze 白名单、standby bucket，提供模块 Action 按钮和 daemon；模块脚本与 1.2.x 保持兼容。
 - **升级兼容**：包名 `com.bingwall`、签名与 1.x 一致；同签名 APK 可覆盖安装 1.2.3/1.2.4、2.0.0（以及内部 2.1.0 构建）和 2.2.0，旧设置和手动缓存保留。2.3.0 升级后默认使用 MIUIX（2.2.0 没有界面风格设置），MD3E 仍可在设置中选择。2.2.0 的旧缓存/状态日期键迁移逻辑不变；如可能回滚，请先备份 App 数据。
 
-### 2.3.0 发布产物（本地构建）
+### 2.3.0 发布产物（预发布）
 
-2.3.0 是本地构建，**没有上传到 GitHub**；GitHub 上最新正式版仍是 2.2.0（`v2.2.0`）。2.3.0 把 UI Demo 的 MIUIX 界面移植到正式版：全新安装和从 2.2.0 升级后默认进入 MIUIX，MD3E 仍可在设置中切换；所有 Demo 字样、模拟数据和演示逻辑都已清除。每日更新、手动应用、缓存和权限仍使用正式版的真实实现。
+2.3.0 已作为 GitHub **预发布（pre-release）** 发布（`v2.3.0`）；最新稳定版仍是 2.2.0（`v2.2.0`）。2.3.0 把 UI Demo 的 MIUIX 界面移植到正式版：全新安装和从 2.2.0 升级后默认进入 MIUIX，MD3E 仍可在设置中切换；所有 Demo 字样、模拟数据和演示逻辑都已清除。每日更新、手动应用、缓存和权限仍使用正式版的真实实现。
+
+GitHub 预发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.0
 
 - 免 root：`BingWall-App-2.3.0.apk`，直接安装。
 - root：`BingWall-Magisk-2.3.0.zip`，在 Magisk 中刷入。模块内置同一个 APK，并配置后台权限；刷入后重启即可。
@@ -192,7 +196,7 @@ Main sources:
 - root：用 Magisk 刷入新模块 zip，模块会重新安装内置 APK。
 - 升级到 2.3.0 前建议先备份旧 App/模块和数据。
 - 发布包使用项目自己的签名密钥签名；从源码自行构建的包签名不同，不能覆盖安装发布包。
-- 2.3.0 不改变包名和签名密钥，2.2.0 的数据与缓存保留；新增的外观设置项会被 2.2.0 忽略，因此回退到 2.2.0 仍保留 App 数据。若要完整回退到 2.2.0 之前的版本，请同时恢复升级前的 App 数据备份与对应 APK/模块 zip。2.2.0 是 GitHub 上最新正式版；2.3.0 仅本地构建。
+- 2.3.0 不改变包名和签名密钥，2.2.0 的数据与缓存保留；新增的外观设置项会被 2.2.0 忽略，因此回退到 2.2.0 仍保留 App 数据。若要完整回退到 2.2.0 之前的版本，请同时恢复升级前的 App 数据备份与对应 APK/模块 zip。2.2.0 是 GitHub 上最新稳定版；2.3.0 是预发布。
 
 ### 构建
 
@@ -270,7 +274,7 @@ LICENSE
 
 ### 文档
 
-- [2.3.0 本地构建说明](docs/更新说明-2.3.0.md)
+- [2.3.0 预发布说明](docs/更新说明-2.3.0.md)
 - [2.2.0 更新说明](docs/更新说明-2.2.0.md)
 - [2.0.0 更新说明](docs/更新说明-2.0.0.md)
 - [版本记录](docs/版本记录.md)
