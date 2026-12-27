@@ -54,6 +54,7 @@ data class SettingsUi(
     val manualInterval: Int = 60,
     val predictiveBack: Boolean = true,
     val region: String = "",
+    val theme: ThemeOptions = ThemeOptions(),
 )
 
 data class AppUiState(
@@ -66,7 +67,7 @@ data class AppUiState(
     val messageSeq: Long = 0L,
 )
 
-class AppController(context: Context) {
+class AppController(context: Context) : MiuixThemeActions {
 
     private val app: Context = context.applicationContext
     private val job = SupervisorJob()
@@ -104,6 +105,7 @@ class AppController(context: Context) {
             settings = SettingsUi(
                 dailyTarget = target,
                 region = Config.get(app).region(),
+                theme = ThemeStore.themeOptions(app),
             ),
         )
     }
@@ -267,6 +269,75 @@ class AppController(context: Context) {
     fun setManualInterval(minutes: Int) {
         Config.get(app).setManualInterval(minutes)
         refreshSettingsAsync()
+    }
+
+    fun setUiStyle(style: String) {
+        val value = UiStyle.fromValue(style)
+        ThemeStore.setUiStyle(app, value)
+        updateTheme { it.copy(uiStyle = value) }
+    }
+
+    override fun setColorMode(mode: Int) {
+        val theme = _ui.value.settings.theme
+        var next = ColorMode.fromValue(mode)
+        if (!theme.miuixMonet && next.isMonet) {
+            next = ColorMode.fromValue(next.toNonMonetMode())
+        } else if (theme.miuixMonet && !next.isMonet) {
+            next = ColorMode.fromValue(next.toMonetMode())
+        }
+        ThemeStore.setThemeMode(app, next.value)
+        updateTheme { it.copy(colorMode = next.value) }
+    }
+
+    override fun setMiuixMonet(enabled: Boolean) {
+        val theme = _ui.value.settings.theme
+        val currentMode = ColorMode.fromValue(theme.colorMode)
+        val nextMode = if (enabled) {
+            if (currentMode.isMonet) currentMode else ColorMode.fromValue(currentMode.toMonetMode())
+        } else {
+            if (currentMode.isMonet) ColorMode.fromValue(currentMode.toNonMonetMode()) else currentMode
+        }
+        ThemeStore.setMiuixMonet(app, enabled)
+        ThemeStore.setThemeMode(app, nextMode.value)
+        updateTheme {
+            it.copy(
+                miuixMonet = enabled,
+                colorMode = nextMode.value,
+            )
+        }
+    }
+
+    override fun setMiuixPureBlack(enabled: Boolean) {
+        ThemeStore.setMiuixPureBlack(app, enabled)
+        updateTheme { it.copy(miuixPureBlack = enabled) }
+    }
+
+    override fun setKeyColor(color: Int) {
+        ThemeStore.setKeyColor(app, color)
+        updateTheme { it.copy(keyColor = color) }
+    }
+
+    override fun setPaletteStyle(style: String) {
+        ThemeStore.setPaletteStyle(app, style)
+        updateTheme { it.copy(paletteStyle = style) }
+    }
+
+    override fun setColorSpec(spec: String) {
+        ThemeStore.setColorSpec(app, spec)
+        updateTheme { it.copy(colorSpec = spec) }
+    }
+
+    override fun setEnableBlur(enabled: Boolean) {
+        ThemeStore.setEnableBlur(app, enabled)
+        updateTheme { it.copy(enableBlur = enabled) }
+    }
+
+    private fun updateTheme(transform: (ThemeOptions) -> ThemeOptions) {
+        _ui.update { state ->
+            state.copy(
+                settings = state.settings.copy(theme = transform(state.settings.theme)),
+            )
+        }
     }
 
     fun exitManualMode() {
@@ -599,6 +670,7 @@ class AppController(context: Context) {
                     manualInterval = cfg.manualInterval(),
                     predictiveBack = cfg.predictiveBackEnabled(),
                     region = cfg.region(),
+                    theme = ThemeStore.themeOptions(app),
                 ),
             )
         }

@@ -81,7 +81,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -111,7 +110,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.ViewModelProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
@@ -128,18 +126,17 @@ private enum class Destination(@StringRes val labelRes: Int, val icon: ImageVect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BingWallApp() {
+fun BingWallMaterialApp(
+    controller: AppController,
+    ui: AppUiState,
+    destinationIndex: Int,
+    onDestinationIndex: (Int) -> Unit,
+) {
     val context = LocalContext.current
     val activity = context as ComponentActivity
-    val viewModel = remember(activity) {
-        ViewModelProvider(activity).get(AppViewModel::class.java)
-    }
-    val controller = viewModel.controller
-    val ui by controller.ui.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    var destinationIndex by rememberSaveable { mutableStateOf(0) }
     val destination = Destination.entries[destinationIndex]
 
     var showTargetDialog by remember { mutableStateOf(false) }
@@ -240,7 +237,7 @@ fun BingWallApp() {
                 predictiveBackEdge = event.swipeEdge
             }
             predictiveBackProgress = 0f
-            destinationIndex = Destination.HOME.ordinal
+            onDestinationIndex(Destination.HOME.ordinal)
         } catch (e: CancellationException) {
             predictiveBackProgress = 0f
             throw e
@@ -250,17 +247,17 @@ fun BingWallApp() {
     BackHandler(
         enabled = destination != Destination.HOME && !ui.settings.predictiveBack && !anyDialogOpen,
     ) {
-        destinationIndex = Destination.HOME.ordinal
+        onDestinationIndex(Destination.HOME.ordinal)
     }
 
-    BingWallDemoTheme {
+    BingWallMaterialTheme {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth >= 600.dp
             Row(Modifier.fillMaxSize()) {
                 if (wide) {
                     AppNavigationRail(
                         destination = destination,
-                        onDestination = { destinationIndex = it.ordinal },
+                        onDestination = { onDestinationIndex(it.ordinal) },
                     )
                 }
                 Scaffold(
@@ -270,7 +267,7 @@ fun BingWallApp() {
                         if (!wide) {
                             AppBottomBar(
                                 destination = destination,
-                                onDestination = { destinationIndex = it.ordinal },
+                                onDestination = { onDestinationIndex(it.ordinal) },
                             )
                         }
                     },
@@ -308,7 +305,7 @@ fun BingWallApp() {
                                 Destination.HOME -> HomeScreen(
                                     ui = ui,
                                     onUpdate = { controller.updateNow() },
-                                    onOpenManual = { destinationIndex = Destination.MANUAL.ordinal },
+                                    onOpenManual = { onDestinationIndex(Destination.MANUAL.ordinal) },
                                     onChangeQuality = { showQualityDialog = true },
                                 )
 
@@ -1180,6 +1177,33 @@ private fun SettingsScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
             )
+        }
+        item {
+            SectionCard(title = stringResource(R.string.settings_section_interface)) {
+                Text(
+                    stringResource(R.string.settings_ui_style),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = settings.theme.uiStyle == UiStyle.MD3E,
+                        onClick = { controller.setUiStyle(UiStyle.MD3E) },
+                        label = { Text(stringResource(R.string.style_md3e)) },
+                    )
+                    FilterChip(
+                        selected = settings.theme.uiStyle == UiStyle.MIUIX,
+                        onClick = { controller.setUiStyle(UiStyle.MIUIX) },
+                        label = { Text(stringResource(R.string.style_miuix)) },
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.settings_ui_style_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         item {
             SectionCard(title = stringResource(R.string.settings_section_daily_target)) {

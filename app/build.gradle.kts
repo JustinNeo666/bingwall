@@ -22,8 +22,8 @@ android {
         applicationId = "com.bingwall"
         minSdk = 24
         targetSdk = 30
-        versionCode = 20020
-        versionName = "2.2.0"
+        versionCode = 20030
+        versionName = "2.3.0"
     }
 
     signingConfigs {
@@ -74,7 +74,8 @@ android {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
-    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.navigationevent:navigationevent-compose:1.2.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
 
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
@@ -83,6 +84,14 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
+
+    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
+    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc06")
+    implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.5-rc06")
+    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc06")
+    implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc06")
+    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc06")
+    implementation("com.materialkolor:material-color-utilities:6.1.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

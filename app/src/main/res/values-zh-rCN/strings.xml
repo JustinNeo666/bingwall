@@ -144,7 +144,7 @@
     <string name="settings_about_app">应用</string>
     <string name="settings_about_design">设计语言</string>
     <string name="settings_about_version">版本</string>
-    <string name="settings_about_version_value">2.2.0</string>
+    <string name="settings_about_version_value">2.3.0</string>
     <string name="settings_about_footnote">权限检测和系统设置跳转是真实行为；每日更新、手动应用和缓存均为真实功能。</string>
 
     <!-- Controller messages -->
@@ -226,4 +226,47 @@
     <string name="http_download_budget">下载超出时间预算</string>
     <string name="http_network_budget">网络时间预算已用尽</string>
     <string name="provider_mode_changed">mode=%1$s（下次更新生效）</string>
+    <string name="settings_section_interface">界面与主题</string>
+    <string name="settings_ui_style">界面风格</string>
+    <string name="settings_ui_style_summary">在 Material 3 Expressive 与 MIUIX 之间切换</string>
+    <string name="settings_ui_style_dropdown_summary">在 MD3E 与 MIUIX 之间切换</string>
+    <string name="style_md3e">MD3E</string>
+    <string name="style_miuix">MIUIX</string>
+    <string name="settings_miuix_appearance">MIUIX 外观设置</string>
+    <string name="settings_miuix_appearance_summary">颜色模式、主题色、调色板、纯黑和模糊</string>
+    <string name="appearance_title">外观</string>
+    <string name="appearance_section_style">界面风格</string>
+    <string name="appearance_section_miuix">MIUIX 主题</string>
+    <string name="appearance_md3e_note">MD3E 保持 BingWall 现有的 Material 3 Expressive 主题。</string>
+    <string name="appearance_color_mode">颜色模式</string>
+    <string name="appearance_follow_system">跟随系统</string>
+    <string name="appearance_color_mode_light">浅色</string>
+    <string name="appearance_color_mode_dark">深色</string>
+    <string name="appearance_monet">启用 Monet</string>
+    <string name="appearance_key_color">主题色</string>
+    <string name="appearance_key_color_default">默认</string>
+    <string name="appearance_color_style">调色板风格</string>
+    <string name="appearance_color_spec">色彩规范</string>
+    <string name="appearance_pure_black">纯黑背景</string>
+    <string name="appearance_pure_black_summary">深色模式使用纯黑背景</string>
+    <string name="appearance_enable_blur">模糊效果</string>
+    <string name="appearance_enable_blur_summary">启用 Miuix 模糊与玻璃效果</string>
+    <string name="appearance_blur_android13">模糊效果需要 Android 13 或更高版本</string>
+    <string name="action_back">返回</string>
+    <string name="label_quality">画质</string>
+    <string name="color_red">红色</string>
+    <string name="color_pink">粉色</string>
+    <string name="color_purple">紫色</string>
+    <string name="color_deep_purple">深紫</string>
+    <string name="color_indigo">靛蓝</string>
+    <string name="color_blue">蓝色</string>
+    <string name="color_cyan">青色</string>
+    <string name="color_teal">青绿</string>
+    <string name="color_green">绿色</string>
+    <string name="color_yellow">黄色</string>
+    <string name="color_amber">琥珀</string>
+    <string name="color_orange">橙色</string>
+    <string name="color_brown">棕色</string>
+    <string name="color_blue_grey">蓝灰</string>
+    <string name="color_sakura">樱花</string>
 </resources>

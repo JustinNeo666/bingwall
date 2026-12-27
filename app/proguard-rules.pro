@@ -1,1 +1,1 @@
-# Demo only; Material/Compose consumer rules are supplied by the AARs.
+# BingWall only; Material/Compose/Miuix consumer rules are supplied by the AARs.

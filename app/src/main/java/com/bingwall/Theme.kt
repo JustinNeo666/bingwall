@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val DemoLightColors = lightColorScheme(
+private val LightColors = lightColorScheme(
     primary = Color(0xFF006B5F),
     onPrimary = Color.White,
     primaryContainer = Color(0xFF9EF2E4),
@@ -38,7 +38,7 @@ private val DemoLightColors = lightColorScheme(
     outline = Color(0xFF6F7976),
 )
 
-private val DemoDarkColors = darkColorScheme(
+private val DarkColors = darkColorScheme(
     primary = Color(0xFF82D5C7),
     onPrimary = Color(0xFF003731),
     primaryContainer = Color(0xFF005048),
@@ -59,7 +59,7 @@ private val DemoDarkColors = darkColorScheme(
 )
 
 @Composable
-fun BingWallDemoTheme(
+fun BingWallMaterialTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
@@ -68,8 +68,8 @@ fun BingWallDemoTheme(
         Build.VERSION.SDK_INT >= 31 -> {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DemoDarkColors
-        else -> DemoLightColors
+        darkTheme -> DarkColors
+        else -> LightColors
     }
     // Keep one wallpaper-derived accent across the whole UI instead of letting
     // Material components pick a green/other-hue secondary or tertiary.
