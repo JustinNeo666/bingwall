@@ -132,6 +132,8 @@ fun BingWallMiuixApp(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showExitManualConfirm by remember { mutableStateOf(false) }
     var dropdownExpandedCount by remember { mutableIntStateOf(0) }
+    var pendingIntervalAfterTarget by remember { mutableStateOf(false) }
+    var pendingRegion by remember { mutableStateOf<String?>(null) }
 
     var permissions by remember { mutableStateOf(BackgroundPermissionChecker.read(context)) }
     var showPermissionDialog by rememberSaveable { mutableStateOf(false) }
@@ -213,7 +215,7 @@ fun BingWallMiuixApp(
     val regionMandatory = ui.settings.region.isEmpty()
     val anyDialogOpen = showTargetDialog || showIntervalDialog || showQualityDialog ||
         showDeleteConfirm || showExitManualConfirm || showPermissionDialog ||
-        regionMandatory
+        regionMandatory || pendingIntervalAfterTarget
     val anyBackBlocked = anyDialogOpen || dropdownExpandedCount > 0
 
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
@@ -313,7 +315,11 @@ fun BingWallMiuixApp(
                             else controller.clearSelection()
                         },
                         onCacheAll = { controller.cacheSelected() },
-                        onApply = { showTargetDialog = true },
+                        onApply = {
+                            pendingIntervalAfterTarget = false
+                            targetForApply = null
+                            showTargetDialog = true
+                        },
                         onDelete = { showDeleteConfirm = true },
                         contentPadding = innerPadding,
                     )
@@ -400,131 +406,141 @@ fun BingWallMiuixApp(
         }
     }
 
-    if (regionMandatory) {
-        MiuixRegionDialog(
-            mandatory = true,
-            onSelect = { applyRegion(it) },
-            onDismiss = {},
-        )
-    }
+    MiuixRegionDialog(
+        show = regionMandatory && pendingRegion == null,
+        mandatory = true,
+        onSelect = { region ->
+            if (pendingRegion == null) pendingRegion = region
+        },
+        onDismiss = {},
+        onDismissFinished = {
+            pendingRegion?.let { region -> applyRegion(region) }
+        },
+    )
 
-    if (showTargetDialog) {
-        MiuixTargetDialog(
-            options = controller.targetOptions,
-            initial = ui.home.dailyTargetValue,
-            onDismiss = { showTargetDialog = false },
-            onConfirm = { option ->
+    MiuixTargetDialog(
+        show = showTargetDialog,
+        options = controller.targetOptions,
+        initial = ui.home.dailyTargetValue,
+        confirmLabel = stringResource(
+            if (ui.manual.selectedDates.size <= 1) R.string.action_done else R.string.action_next,
+        ),
+        onDismiss = {
+            showTargetDialog = false
+            pendingIntervalAfterTarget = false
+            targetForApply = null
+        },
+        onDismissFinished = {
+            if (pendingIntervalAfterTarget) {
+                pendingIntervalAfterTarget = false
+                showIntervalDialog = true
+            }
+        },
+        onConfirm = { option ->
+            if (ui.manual.selectedDates.size <= 1) {
+                pendingIntervalAfterTarget = false
+                targetForApply = null
                 showTargetDialog = false
+                controller.applySelected(option.target, ui.settings.manualInterval)
+            } else {
                 targetForApply = option.target
-                if (ui.manual.selectedDates.size <= 1) {
-                    val target = targetForApply
-                    targetForApply = null
-                    if (target != null) {
-                        controller.applySelected(target, ui.settings.manualInterval)
-                    }
-                } else {
-                    showIntervalDialog = true
+                pendingIntervalAfterTarget = true
+                showTargetDialog = false
+            }
+        },
+    )
+
+    MiuixIntervalDialog(
+        show = showIntervalDialog,
+        initialMinutes = ui.settings.manualInterval,
+        onDismiss = {
+            showIntervalDialog = false
+            targetForApply = null
+        },
+        onConfirm = { minutes ->
+            val target = targetForApply
+            showIntervalDialog = false
+            targetForApply = null
+            if (target != null) controller.applySelected(target, minutes)
+        },
+    )
+
+    MiuixQualityDialog(
+        show = showQualityDialog,
+        options = controller.qualityOptions,
+        initial = ui.home.qualityMode,
+        onDismiss = { showQualityDialog = false },
+        onConfirm = { option ->
+            showQualityDialog = false
+            controller.setQuality(option.mode)
+        },
+    )
+
+    MiuixPermissionDialog(
+        show = showPermissionDialog && ui.settings.region.isNotEmpty(),
+        autoStartState = permissions.autoStart.state,
+        autoStartDetail = permissions.autoStart.detail,
+        batteryUnlimited = permissions.batteryUnlimited,
+        onOpenAutoStart = {
+            if (BackgroundPermissionChecker.openAutoStartSettings(context)) {
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        L10n.get(context, R.string.toast_autostart_opened),
+                    )
                 }
-            },
-        )
-    }
-
-    if (showIntervalDialog) {
-        MiuixIntervalDialog(
-            initialMinutes = ui.settings.manualInterval,
-            onDismiss = {
-                showIntervalDialog = false
-                targetForApply = null
-            },
-            onConfirm = { minutes ->
-                val target = targetForApply
-                showIntervalDialog = false
-                targetForApply = null
-                if (target != null) controller.applySelected(target, minutes)
-            },
-        )
-    }
-
-    if (showQualityDialog) {
-        MiuixQualityDialog(
-            options = controller.qualityOptions,
-            initial = ui.home.qualityMode,
-            onDismiss = { showQualityDialog = false },
-            onConfirm = { option ->
-                showQualityDialog = false
-                controller.setQuality(option.mode)
-            },
-        )
-    }
-
-    if (showPermissionDialog && ui.settings.region.isNotEmpty()) {
-        MiuixPermissionDialog(
-            autoStartState = permissions.autoStart.state,
-            autoStartDetail = permissions.autoStart.detail,
-            batteryUnlimited = permissions.batteryUnlimited,
-            onOpenAutoStart = {
-                if (BackgroundPermissionChecker.openAutoStartSettings(context)) {
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            L10n.get(context, R.string.toast_autostart_opened),
-                        )
-                    }
-                } else {
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            L10n.get(context, R.string.toast_autostart_entry_not_found),
-                        )
-                    }
+            } else {
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        L10n.get(context, R.string.toast_autostart_entry_not_found),
+                    )
                 }
-            },
-            onOpenBattery = {
-                if (BackgroundPermissionChecker.openBatterySettings(context)) {
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            L10n.get(context, R.string.toast_battery_opened),
-                        )
-                    }
-                } else {
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            L10n.get(context, R.string.toast_battery_entry_not_found),
-                        )
-                    }
+            }
+        },
+        onOpenBattery = {
+            if (BackgroundPermissionChecker.openBatterySettings(context)) {
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        L10n.get(context, R.string.toast_battery_opened),
+                    )
                 }
-            },
-            onDismiss = { showPermissionDialog = false },
-            onNeverAsk = { neverAskPermissions() },
-        )
-    }
+            } else {
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        L10n.get(context, R.string.toast_battery_entry_not_found),
+                    )
+                }
+            }
+        },
+        onDismiss = { showPermissionDialog = false },
+        onNeverAsk = { neverAskPermissions() },
+    )
 
-    if (showDeleteConfirm) {
-        MiuixConfirmDialog(
-            title = stringResource(R.string.action_delete_cache),
-            message = stringResource(
-                R.string.delete_cache_message,
-                ui.manual.selectedDates.size,
-            ),
-            confirmLabel = stringResource(R.string.action_delete),
-            onConfirm = {
-                showDeleteConfirm = false
-                controller.deleteSelected()
-            },
-            onDismiss = { showDeleteConfirm = false },
-        )
-    }
+    MiuixConfirmDialog(
+        show = showDeleteConfirm,
+        title = stringResource(R.string.action_delete_cache),
+        message = stringResource(
+            R.string.delete_cache_message,
+            ui.manual.selectedDates.size,
+        ),
+        confirmLabel = stringResource(R.string.action_delete),
+        onConfirm = {
+            showDeleteConfirm = false
+            controller.deleteSelected()
+        },
+        onDismiss = { showDeleteConfirm = false },
+    )
 
-    if (showExitManualConfirm) {
-        MiuixConfirmDialog(
-            title = stringResource(R.string.action_restore_auto),
-            message = stringResource(R.string.exit_manual_message),
-            confirmLabel = stringResource(R.string.action_ok),
-            onConfirm = {
-                showExitManualConfirm = false
-                controller.exitManualMode()
-            },
-            onDismiss = { showExitManualConfirm = false },
-        )
-    }
+    MiuixConfirmDialog(
+        show = showExitManualConfirm,
+        title = stringResource(R.string.action_restore_auto),
+        message = stringResource(R.string.exit_manual_message),
+        confirmLabel = stringResource(R.string.action_ok),
+        onConfirm = {
+            showExitManualConfirm = false
+            controller.exitManualMode()
+        },
+        onDismiss = { showExitManualConfirm = false },
+    )
 }
 
 @Composable
@@ -1253,11 +1269,15 @@ private fun MiuixSettingsScreen(
                     ),
                 )
                 if (manualMode) {
-                    TextButton(
-                        text = stringResource(R.string.action_restore_auto),
-                        onClick = onExitManualMode,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                    ) {
+                        TextButton(
+                            text = stringResource(R.string.action_restore_auto),
+                            onClick = onExitManualMode,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }
@@ -1279,16 +1299,20 @@ private fun MiuixSettingsScreen(
                     else stringResource(R.string.battery_not_set),
                 )
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     TextButton(
                         text = stringResource(R.string.action_recheck),
                         onClick = onRefreshPermissions,
+                        modifier = Modifier.weight(1f),
+                        insideMargin = PaddingValues(horizontal = 8.dp, vertical = 13.dp),
                     )
                     TextButton(
                         text = stringResource(R.string.action_open_system_settings),
                         onClick = onOpenPermissionDialog,
+                        modifier = Modifier.weight(1f),
+                        insideMargin = PaddingValues(horizontal = 8.dp, vertical = 13.dp),
                     )
                 }
             }
@@ -1321,12 +1345,14 @@ private fun MiuixSettingsScreen(
 
 @Composable
 private fun MiuixRegionDialog(
+    show: Boolean,
     mandatory: Boolean,
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
+    onDismissFinished: () -> Unit = {},
 ) {
     WindowDialog(
-        show = true,
+        show = show,
         title = stringResource(
             if (mandatory) R.string.region_prompt_title else R.string.settings_section_region,
         ),
@@ -1334,6 +1360,7 @@ private fun MiuixRegionDialog(
             if (mandatory) R.string.region_prompt_message else R.string.region_picker_message,
         ),
         onDismissRequest = if (mandatory) null else onDismiss,
+        onDismissFinished = onDismissFinished,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
@@ -1354,14 +1381,16 @@ private fun MiuixRegionDialog(
 
 @Composable
 private fun MiuixQualityDialog(
+    show: Boolean,
     options: List<QualityOption>,
     initial: String,
     onDismiss: () -> Unit,
     onConfirm: (QualityOption) -> Unit,
 ) {
     var selected by remember { mutableStateOf(initial) }
+    LaunchedEffect(show) { if (show) selected = initial }
     WindowDialog(
-        show = true,
+        show = show,
         title = stringResource(R.string.action_change_quality),
         onDismissRequest = onDismiss,
     ) {
@@ -1395,16 +1424,21 @@ private fun MiuixQualityDialog(
 
 @Composable
 private fun MiuixTargetDialog(
+    show: Boolean,
     options: List<TargetOption>,
     initial: Int,
+    confirmLabel: String,
     onDismiss: () -> Unit,
+    onDismissFinished: () -> Unit,
     onConfirm: (TargetOption) -> Unit,
 ) {
     var selected by remember { mutableIntStateOf(initial) }
+    LaunchedEffect(show) { if (show) selected = initial }
     WindowDialog(
-        show = true,
+        show = show,
         title = stringResource(R.string.target_dialog_title),
         onDismissRequest = onDismiss,
+        onDismissFinished = onDismissFinished,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             options.forEach { option ->
@@ -1425,7 +1459,7 @@ private fun MiuixTargetDialog(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColorsPrimary(),
             ) {
-                Text(stringResource(R.string.action_next), style = MiuixTheme.textStyles.button)
+                Text(confirmLabel, style = MiuixTheme.textStyles.button)
             }
         }
     }
@@ -1433,13 +1467,17 @@ private fun MiuixTargetDialog(
 
 @Composable
 private fun MiuixIntervalDialog(
+    show: Boolean,
     initialMinutes: Int,
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit,
 ) {
-    var minutes by remember { mutableIntStateOf(initialMinutes.coerceIn(15, 1440)) }
+    var minutes by remember { mutableIntStateOf(initialMinutes.coerceIn(1, 1440)) }
+    LaunchedEffect(show) {
+        if (show) minutes = initialMinutes.coerceIn(1, 1440)
+    }
     WindowDialog(
-        show = true,
+        show = show,
         title = stringResource(R.string.interval_dialog_title),
         onDismissRequest = onDismiss,
     ) {
@@ -1455,10 +1493,25 @@ private fun MiuixIntervalDialog(
             Spacer(Modifier.height(8.dp))
             Slider(
                 value = minutes.toFloat(),
-                onValueChange = { minutes = it.roundToInt().coerceIn(15, 1440) },
-                valueRange = 15f..1440f,
+                onValueChange = { minutes = it.roundToInt().coerceIn(1, 1440) },
+                valueRange = 1f..1440f,
                 modifier = Modifier.fillMaxWidth(),
             )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(R.string.interval_min_label),
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+                Text(
+                    text = stringResource(R.string.interval_max_label),
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+            }
             Spacer(Modifier.height(4.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1483,6 +1536,7 @@ private fun MiuixIntervalDialog(
 
 @Composable
 private fun MiuixConfirmDialog(
+    show: Boolean,
     title: String,
     message: String,
     confirmLabel: String,
@@ -1490,7 +1544,7 @@ private fun MiuixConfirmDialog(
     onDismiss: () -> Unit,
 ) {
     WindowDialog(
-        show = true,
+        show = show,
         title = title,
         summary = message,
         onDismissRequest = onDismiss,
@@ -1517,6 +1571,7 @@ private fun MiuixConfirmDialog(
 
 @Composable
 private fun MiuixPermissionDialog(
+    show: Boolean,
     autoStartState: AutoStartState,
     autoStartDetail: String,
     batteryUnlimited: Boolean,
@@ -1528,7 +1583,7 @@ private fun MiuixPermissionDialog(
     val autoStartGranted = autoStartState == AutoStartState.ALLOWED ||
         autoStartState == AutoStartState.NOT_REQUIRED
     WindowDialog(
-        show = true,
+        show = show,
         title = stringResource(R.string.permission_title),
         summary = stringResource(R.string.permission_intro),
         onDismissRequest = onDismiss,

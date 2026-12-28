@@ -356,6 +356,9 @@ fun BingWallMaterialApp(
             TargetDialog(
                 options = controller.targetOptions,
                 initial = ui.home.dailyTargetValue,
+                confirmLabel = stringResource(
+                    if (ui.manual.selectedDates.size <= 1) R.string.action_done else R.string.action_next,
+                ),
                 onDismiss = { showTargetDialog = false },
                 onConfirm = { option ->
                     showTargetDialog = false
@@ -1295,7 +1298,10 @@ private fun SettingsScreen(
                 SettingInfoRow(stringResource(R.string.settings_current_mode), if (manualMode) stringResource(R.string.settings_mode_manual) else stringResource(R.string.settings_mode_daily))
                 if (manualMode) {
                     Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = onExitManualMode) {
+                    TextButton(
+                        onClick = onExitManualMode,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
                         Text(stringResource(R.string.action_restore_auto))
                     }
                 }
@@ -1320,9 +1326,24 @@ private fun SettingsScreen(
                     },
                 )
                 Spacer(Modifier.height(8.dp))
-                Row {
-                    TextButton(onClick = onRefreshPermissions) { Text(stringResource(R.string.action_recheck)) }
-                    TextButton(onClick = onOpenPermissionDialog) { Text(stringResource(R.string.action_open_system_settings)) }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    TextButton(
+                        onClick = onRefreshPermissions,
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    ) {
+                        Text(stringResource(R.string.action_recheck))
+                    }
+                    TextButton(
+                        onClick = onOpenPermissionDialog,
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    ) {
+                        Text(stringResource(R.string.action_open_system_settings))
+                    }
                 }
             }
         }
@@ -1414,6 +1435,7 @@ private fun QualityDialog(
 private fun TargetDialog(
     options: List<TargetOption>,
     initial: Int,
+    confirmLabel: String,
     onDismiss: () -> Unit,
     onConfirm: (TargetOption) -> Unit,
 ) {
@@ -1437,7 +1459,7 @@ private fun TargetDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(choice) }) { Text(stringResource(R.string.action_next)) } },
+        confirmButton = { TextButton(onClick = { onConfirm(choice) }) { Text(confirmLabel) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

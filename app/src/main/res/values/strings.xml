@@ -144,7 +144,7 @@
     <string name="settings_about_app">App</string>
     <string name="settings_about_design">Design system</string>
     <string name="settings_about_version">Version</string>
-    <string name="settings_about_version_value">2.3.0</string>
+    <string name="settings_about_version_value">2.3.1</string>
     <string name="settings_about_footnote">Permission checks and system-settings shortcuts are real; daily updates, manual apply and caching are all real features.</string>
 
     <!-- Controller messages -->

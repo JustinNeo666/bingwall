@@ -6,7 +6,7 @@
 
 Bring the daily Bing wallpaper to your Android device automatically, or pick one manually from Bing's history. Works with root (Magisk module) and without root.
 
-Current version: **2.3.0** (versionCode `20030`, GitHub release)<br>
+Current version: **2.3.1** (versionCode `20031`, GitHub pre-release)<br>
 Author: **JustinNeo**  
 Licence: [MIT](LICENSE)
 
@@ -18,24 +18,25 @@ Licence: [MIT](LICENSE)
 - **Multi-quality cache**: fill-screen / landscape original / portrait 1080×1920; saves the wallpaper title, copyright, host, and urlbase when caching.
 - **Apply targets**: home screen, lock screen, or both; home and lock screen can keep separate selections and rotate independently.
 - **Auto cache**: after an upgrade, caches about 15 days of the current Bing history in all qualities (one-shot best-effort; no endless background retries). When auto cache is enabled, the app also caches each day's current image in all three qualities, including in manual-wallpaper mode, without replacing the current manual wallpaper. While the app is actually in the foreground it may retry until complete; in the background it makes at most three attempts per market day, five minutes apart.
-- **UI**: MIUIX-based Compose UI is the default for fresh installs and upgrades from 2.2.0. The previous Material 3 Expressive (MD3E) interface is retained and can be selected in Settings → Interface style. MIUIX includes its own appearance settings (colour mode, Monet, key colour, palette style, colour spec, pure black and blur); light/dark and predictive back are supported. Blur/glass effects require Android 13+ and fall back on older devices. Both interfaces use the same real app logic.
+- **UI**: MIUIX-based Compose UI is the default for fresh installs and upgrades from 2.2.0. The previous Material 3 Expressive (MD3E) interface is retained and can be selected in Settings → Interface style. MIUIX includes its own appearance settings (colour mode, Monet, key colour, palette style, colour spec, pure black and blur); light/dark and predictive back are supported. Blur/glass effects require Android 13+ and fall back on older devices. Both interfaces use the same real app logic. 2.3.1 adds open/close animation to every MIUIX `WindowDialog`, a Done/Next label for single/multiple manual selections, a 1 minute–24 hour manual rotation interval, and Settings button-layout fixes. The Done/Next label and Settings button fixes apply to both interface styles.
 - **Country and region**: Settings offers only **Mainland China** and **United Kingdom**. The choice is mandatory on first launch after a fresh install or upgrade, and it binds the app UI language (Simplified Chinese or British English), Bing market (zh-CN or en-GB), wallpaper title/copyright language and daily time zone. The UK market uses www.bing.com + en-GB; China keeps the Chinese Bing route + zh-CN; wrong-market data is not accepted.
 - **Localized cached titles**: each cached entry keeps a Chinese and a British English title/copyright. Titles are refreshed by matching the Bing OHR image identity against the current market history; if no title exists for the current region, the app shows Cached wallpaper / 已缓存壁纸 instead of the other language's title. No machine translation is used.
 - **Bilingual module prompts**: Magisk installer, Action, CLI, status and self-test prompts are always printed in Simplified Chinese and English; log bodies are not translated.
 - **Dual-screen switch**: when the target is home + lock screen, the home screen is applied first and the lock screen immediately after; no 5-second wait.
 - **Background permissions**: checks battery optimisation and OEM auto-start; AOSP-like systems without an OEM auto-start entry only require battery optimisation; the permission dialog supports “Don't remind again”.
 - **Magisk module**: configures appops, Doze whitelist, and standby bucket; provides a module Action button and daemon; module scripts stay compatible with 1.2.x.
-- **Upgrade compatible**: package `com.bingwall` and the signing certificate match 1.x; the same-signed APK can be installed over 1.2.3/1.2.4, 2.0.0, internal 2.1.0 builds and 2.2.0, keeping old settings and manual cache. 2.3.0 defaults to MIUIX after an upgrade (2.2.0 had no style preference); MD3E remains selectable in Settings. 2.2.0's legacy cache/state date-key migration is unchanged; back up app data before upgrading if you may roll back.
+- **Upgrade compatible**: package `com.bingwall` and the signing certificate match 1.x; the same-signed APK can be installed over 1.2.3/1.2.4, 2.0.0, internal 2.1.0 builds, 2.2.0 and 2.3.0, keeping old settings and manual cache. 2.3.0 defaults to MIUIX after an upgrade (2.2.0 had no style preference); MD3E remains selectable in Settings. 2.3.1 is a pre-release UI/fix build on top of 2.3.0. 2.2.0's legacy cache/state date-key migration is unchanged; back up app data before upgrading if you may roll back.
 
-### Release artifacts (2.3.0)
+### Release artifacts (2.3.1 pre-release)
 
-2.3.0 is the latest GitHub release (`v2.3.0`), following 2.2.0 (`v2.2.0`). 2.3.0 ports the MIUIX interface from the UI Demo into the real app: MIUIX is the default for fresh installs and upgrades, MD3E remains selectable in Settings, and all UI Demo labels and simulated data are removed. Daily alarms, manual apply, caching and permissions are still the real app implementation.
+2.3.1 is published as a GitHub **pre-release** (`v2.3.1`); the latest stable release remains 2.3.0 (`v2.3.0`). Compared with 2.3.0, 2.3.1 adds enter/exit animation to every MIUIX `WindowDialog` (including waiting for the apply-target close animation before opening the interval dialog), shows Done for a single-wallpaper apply and Next for multiple selections, changes the MIUIX manual rotation interval range to 1 minute–24 hours, and fixes the “Restore automatic updates” and background-permission button layouts in both interface styles.
 
-GitHub release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.0
+GitHub pre-release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
+Latest stable release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.0
 
-- Non-root: `BingWall-App-2.3.0.apk`, install directly.
-- Root: `BingWall-Magisk-2.3.0.zip`, flash in Magisk. The module embeds the same APK and configures background permissions; reboot after flashing.
-- Source: `bingwall-2.3.0-source.zip`.
+- Non-root: `BingWall-App-2.3.1.apk`, install directly.
+- Root: `BingWall-Magisk-2.3.1.zip`, flash in Magisk. The module embeds the same APK and configures background permissions; reboot after flashing.
+- Source: `bingwall-2.3.1-source.zip`.
 - Checksums: `SHA256SUMS.txt`.
 
 Requirements: Android 7.0+ (minSdk 24). targetSdk stays at 30 to preserve the 1.x exact-alarm and background behaviour.
@@ -44,9 +45,9 @@ Requirements: Android 7.0+ (minSdk 24). targetSdk stays at 30 to preserve the 1.
 
 - Non-root: install the new APK over the old one (same package and signature); data is preserved.
 - Root: flash the new module zip in Magisk; the module reinstalls the embedded APK.
-- Back up the old app/module and data before upgrading to 2.3.0.
+- Back up the old app/module and data before upgrading to 2.3.1.
 - Release builds are signed with the project's own signing key. APKs built from source with a different key cannot be installed over the release package.
-- 2.3.0 changes neither the package name nor the signing key; 2.2.0 data and cache are kept. It adds appearance preferences, which 2.2.0 ignores, so rolling back to 2.2.0 keeps the app data. For an exact rollback to versions before 2.2.0, restore the pre-2.2.0 app-data backup together with the matching APK/module zip. 2.2.0 is the previous GitHub release; 2.3.0 is the latest release.
+- 2.3.1 changes neither the package name nor the signing key; 2.3.0 data and cache are kept, and rolling back to 2.3.0 keeps the app data. For an exact rollback to versions before 2.2.0, restore the pre-2.2.0 app-data backup together with the matching APK/module zip. 2.3.0 is the latest stable GitHub release; 2.3.1 is a pre-release.
 
 ### Build
 
@@ -124,6 +125,7 @@ Main sources:
 
 ### Documentation
 
+- [2.3.1 pre-release notes](docs/更新说明-2.3.1.md)
 - [2.3.0 release notes](docs/更新说明-2.3.0.md)
 - [2.2.0 release notes](docs/更新说明-2.2.0.md)
 - [2.0.0 release notes](docs/更新说明-2.0.0.md)
@@ -156,7 +158,7 @@ Main sources:
 
 自动应用每日必应壁纸，也可以手动从必应历史中挑选壁纸。支持 root（Magisk 模块）和免 root 两种用法。
 
-当前版本：**2.3.0**（versionCode `20030`，GitHub 正式发布）<br>
+当前版本：**2.3.1**（versionCode `20031`，GitHub 预发布）<br>
 作者：**JustinNeo**  
 许可证：[MIT](LICENSE)
 
@@ -168,24 +170,25 @@ Main sources:
 - **多画质缓存**：填满屏幕 / 横版原图 / 竖版 1080×1920；缓存图片时同时保存壁纸名称、版权和来源信息。
 - **应用位置**：主屏、锁屏或两者；主屏/锁屏可以分别保存选择并独立轮换。
 - **自动缓存**：升级后自动缓存必应当前历史约 15 天的全部画质（一次性尽力而为，不无限后台重试）；自动缓存开启时，每天还会缓存所选市场当天壁纸的三种画质并保存标题/版权，手动壁纸模式下同样执行且不替换当前手动壁纸。App 真正在前台时可以一直重试到完成；退到后台后每个市场日最多三次，每次间隔五分钟。
-- **界面**：采用 UI Demo 的 MIUIX Compose UI 作为默认界面；全新安装或从 2.2.0 升级后直接进入 MIUIX。原 Material 3 Expressive（MD3E）界面保留，可在设置 → 界面风格中切换。MIUIX 提供外观设置（颜色模式、莫奈取色、主题色、调色板、颜色规范、纯黑、模糊）；支持深色/浅色和预测式返回。模糊/玻璃效果需要 Android 13+，旧版本自动降级；两种界面共用真实功能逻辑。
+- **界面**：采用 UI Demo 的 MIUIX Compose UI 作为默认界面；全新安装或从 2.2.0 升级后直接进入 MIUIX。原 Material 3 Expressive（MD3E）界面保留，可在设置 → 界面风格中切换。MIUIX 提供外观设置（颜色模式、莫奈取色、主题色、调色板、颜色规范、纯黑、模糊）；支持深色/浅色和预测式返回。模糊/玻璃效果需要 Android 13+，旧版本自动降级；两种界面共用真实功能逻辑。2.3.1 为所有 MIUIX `WindowDialog` 增加打开/关闭动画，为单张/多张手动选择分别显示“完成”/“下一步”，手动轮换间隔改为 1 分钟～24 小时，并修复设置页按钮布局；“完成”/“下一步”和设置页按钮修复在 MIUIX、MD3E 两种界面中同步生效。
 - **国家与地区**：设置页只提供**中国大陆**与**英国**。全新安装或升级后首次打开必须选择，并与界面语言（简体中文/英式英语）、必应市场（zh-CN/en-GB）、壁纸标题/版权语言及每日换图时区强绑定。英国区使用 www.bing.com + en-GB；中国区继续使用中国区路由 + zh-CN；不接受错市场数据。
 - **按地区保存缓存标题**：每个缓存条目分别保存中文与英式英语标题/版权。切换地区时按必应 OHR 图片标识从当前市场历史刷新；当前地区没有标题时显示 `Cached wallpaper` / `已缓存壁纸`，不回退显示另一种语言的旧标题；不做机器翻译。
 - **模块提示双语**：Magisk 安装器、操作按钮、命令行、状态和自检提示始终同时输出简体中文与英文；日志正文不翻译。
 - **双屏切换**：目标为主屏 + 锁屏时，先换主屏、立即换锁屏，不再等待 5 秒。
 - **后台权限**：检测电池优化和厂商自启动；没有厂商自启动入口的类原生系统只检查电池优化；权限弹窗支持“不再提示”。
 - **Magisk 模块**：配置 appops、Doze 白名单、standby bucket，提供模块 Action 按钮和 daemon；模块脚本与 1.2.x 保持兼容。
-- **升级兼容**：包名 `com.bingwall`、签名与 1.x 一致；同签名 APK 可覆盖安装 1.2.3/1.2.4、2.0.0（以及内部 2.1.0 构建）和 2.2.0，旧设置和手动缓存保留。2.3.0 升级后默认使用 MIUIX（2.2.0 没有界面风格设置），MD3E 仍可在设置中选择。2.2.0 的旧缓存/状态日期键迁移逻辑不变；如可能回滚，请先备份 App 数据。
+- **升级兼容**：包名 `com.bingwall`、签名与 1.x 一致；同签名 APK 可覆盖安装 1.2.3/1.2.4、2.0.0（以及内部 2.1.0 构建）、2.2.0 和 2.3.0，旧设置和手动缓存保留。2.3.0 升级后默认使用 MIUIX（2.2.0 没有界面风格设置），MD3E 仍可在设置中选择。2.3.1 是在 2.3.0 之上的预发布 UI/修复版本。2.2.0 的旧缓存/状态日期键迁移逻辑不变；如可能回滚，请先备份 App 数据。
 
-### 2.3.0 发布产物
+### 2.3.1 发布产物（预发布）
 
-2.3.0 已作为 GitHub 正式版发布（`v2.3.0`），上一个版本是 2.2.0（`v2.2.0`）。2.3.0 把 UI Demo 的 MIUIX 界面移植到正式版：全新安装和从 2.2.0 升级后默认进入 MIUIX，MD3E 仍可在设置中切换；所有 Demo 字样、模拟数据和演示逻辑都已清除。每日更新、手动应用、缓存和权限仍使用正式版的真实实现。
+2.3.1 已作为 GitHub **预发布（pre-release）** 发布（`v2.3.1`）；最新稳定版仍是 2.3.0（`v2.3.0`）。与 2.3.0 相比，2.3.1 为所有 MIUIX `WindowDialog` 增加了打开/关闭动画（其中“应用位置”会先等关闭动画结束再打开“应用间隔”），单张壁纸应用时按钮显示“完成”、多张显示“下一步”，MIUIX 手动轮换间隔范围改为 1 分钟～24 小时，并修复两种界面中的“恢复自动更新”和后台权限按钮布局。
 
-GitHub 发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.0
+GitHub 预发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
+最新稳定版：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.0
 
-- 免 root：`BingWall-App-2.3.0.apk`，直接安装。
-- root：`BingWall-Magisk-2.3.0.zip`，在 Magisk 中刷入。模块内置同一个 APK，并配置后台权限；刷入后重启即可。
-- 源码包：`bingwall-2.3.0-source.zip`。
+- 免 root：`BingWall-App-2.3.1.apk`，直接安装。
+- root：`BingWall-Magisk-2.3.1.zip`，在 Magisk 中刷入。模块内置同一个 APK，并配置后台权限；刷入后重启即可。
+- 源码包：`bingwall-2.3.1-source.zip`。
 - 校验文件：`SHA256SUMS.txt`。
 
 系统要求：Android 7.0+（minSdk 24）。targetSdk 保持 30，用于保留 1.x 的精确闹钟和后台行为。
@@ -194,9 +197,9 @@ GitHub 发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.0
 
 - 免 root：用新 APK 覆盖安装（相同包名和签名），数据保留。
 - root：用 Magisk 刷入新模块 zip，模块会重新安装内置 APK。
-- 升级到 2.3.0 前建议先备份旧 App/模块和数据。
+- 升级到 2.3.1 前建议先备份旧 App/模块和数据。
 - 发布包使用项目自己的签名密钥签名；从源码自行构建的包签名不同，不能覆盖安装发布包。
-- 2.3.0 不改变包名和签名密钥，2.2.0 的数据与缓存保留；新增的外观设置项会被 2.2.0 忽略，因此回退到 2.2.0 仍保留 App 数据。若要完整回退到 2.2.0 之前的版本，请同时恢复升级前的 App 数据备份与对应 APK/模块 zip。2.2.0 是上一个 GitHub 发布版本；2.3.0 是最新正式版。
+- 2.3.1 不改变包名和签名密钥，2.3.0 的数据与缓存保留，回退到 2.3.0 也会保留 App 数据。若要完整回退到 2.2.0 之前的版本，请同时恢复升级前的 App 数据备份与对应 APK/模块 zip。2.3.0 是 GitHub 上最新稳定版；2.3.1 是预发布版本。
 
 ### 构建
 
@@ -274,6 +277,7 @@ LICENSE
 
 ### 文档
 
+- [2.3.1 预发布说明](docs/更新说明-2.3.1.md)
 - [2.3.0 更新说明](docs/更新说明-2.3.0.md)
 - [2.2.0 更新说明](docs/更新说明-2.2.0.md)
 - [2.0.0 更新说明](docs/更新说明-2.0.0.md)

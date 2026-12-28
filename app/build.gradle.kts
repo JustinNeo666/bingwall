@@ -22,8 +22,8 @@ android {
         applicationId = "com.bingwall"
         minSdk = 24
         targetSdk = 30
-        versionCode = 20030
-        versionName = "2.3.0"
+        versionCode = 20031
+        versionName = "2.3.1"
     }
 
     signingConfigs {

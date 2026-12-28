@@ -144,7 +144,7 @@
     <string name="settings_about_app">应用</string>
     <string name="settings_about_design">设计语言</string>
     <string name="settings_about_version">版本</string>
-    <string name="settings_about_version_value">2.3.0</string>
+    <string name="settings_about_version_value">2.3.1</string>
     <string name="settings_about_footnote">权限检测和系统设置跳转是真实行为；每日更新、手动应用和缓存均为真实功能。</string>
 
     <!-- Controller messages -->
