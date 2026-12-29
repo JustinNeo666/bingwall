@@ -6,7 +6,7 @@
 
 Bring the daily Bing wallpaper to your Android device automatically, or pick one manually from Bing's history. Works with root (Magisk module) and without root.
 
-Current version: **2.3.1** (versionCode `20031`, GitHub pre-release)<br>
+Current version: **2.3.1** (versionCode `20031`, GitHub release)<br>
 Author: **JustinNeo**  
 Licence: [MIT](LICENSE)
 
@@ -25,14 +25,13 @@ Licence: [MIT](LICENSE)
 - **Dual-screen switch**: when the target is home + lock screen, the home screen is applied first and the lock screen immediately after; no 5-second wait.
 - **Background permissions**: checks battery optimisation and OEM auto-start; AOSP-like systems without an OEM auto-start entry only require battery optimisation; the permission dialog supports “Don't remind again”.
 - **Magisk module**: configures appops, Doze whitelist, and standby bucket; provides a module Action button and daemon; module scripts stay compatible with 1.2.x.
-- **Upgrade compatible**: package `com.bingwall` and the signing certificate match 1.x; the same-signed APK can be installed over 1.2.3/1.2.4, 2.0.0, internal 2.1.0 builds, 2.2.0 and 2.3.0, keeping old settings and manual cache. 2.3.0 defaults to MIUIX after an upgrade (2.2.0 had no style preference); MD3E remains selectable in Settings. 2.3.1 is a pre-release UI/fix build on top of 2.3.0. 2.2.0's legacy cache/state date-key migration is unchanged; back up app data before upgrading if you may roll back.
+- **Upgrade compatible**: package `com.bingwall` and the signing certificate match 1.x; the same-signed APK can be installed over 1.2.3/1.2.4, 2.0.0, internal 2.1.0 builds, 2.2.0 and 2.3.0, keeping old settings and manual cache. 2.3.0 defaults to MIUIX after an upgrade (2.2.0 had no style preference); MD3E remains selectable in Settings. 2.3.1 is a UI/fix release on top of 2.3.0. 2.2.0's legacy cache/state date-key migration is unchanged; back up app data before upgrading if you may roll back.
 
-### Release artifacts (2.3.1 pre-release)
+### Release artifacts (2.3.1)
 
-2.3.1 is published as a GitHub **pre-release** (`v2.3.1`); the latest stable release remains 2.3.0 (`v2.3.0`). Compared with 2.3.0, 2.3.1 adds enter/exit animation to every MIUIX `WindowDialog` (including waiting for the apply-target close animation before opening the interval dialog), shows Done for a single-wallpaper apply and Next for multiple selections, changes the MIUIX manual rotation interval range to 1 minute–24 hours, and fixes the “Restore automatic updates” and background-permission button layouts in both interface styles.
+2.3.1 is the latest GitHub release (`v2.3.1`), following 2.3.0 (`v2.3.0`). Compared with 2.3.0, 2.3.1 adds enter/exit animation to every MIUIX `WindowDialog` (including waiting for the apply-target close animation before opening the interval dialog), shows Done for a single-wallpaper apply and Next for multiple selections, changes the MIUIX manual rotation interval range to 1 minute–24 hours, and fixes the “Restore automatic updates” and background-permission button layouts in both interface styles.
 
-GitHub pre-release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
-Latest stable release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.0
+GitHub release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
 
 - Non-root: `BingWall-App-2.3.1.apk`, install directly.
 - Root: `BingWall-Magisk-2.3.1.zip`, flash in Magisk. The module embeds the same APK and configures background permissions; reboot after flashing.
@@ -47,7 +46,7 @@ Requirements: Android 7.0+ (minSdk 24). targetSdk stays at 30 to preserve the 1.
 - Root: flash the new module zip in Magisk; the module reinstalls the embedded APK.
 - Back up the old app/module and data before upgrading to 2.3.1.
 - Release builds are signed with the project's own signing key. APKs built from source with a different key cannot be installed over the release package.
-- 2.3.1 changes neither the package name nor the signing key; 2.3.0 data and cache are kept, and rolling back to 2.3.0 keeps the app data. For an exact rollback to versions before 2.2.0, restore the pre-2.2.0 app-data backup together with the matching APK/module zip. 2.3.0 is the latest stable GitHub release; 2.3.1 is a pre-release.
+- 2.3.1 changes neither the package name nor the signing key; 2.3.0 data and cache are kept, and rolling back to 2.3.0 keeps the app data. For an exact rollback to versions before 2.2.0, restore the pre-2.2.0 app-data backup together with the matching APK/module zip. 2.3.0 is the previous GitHub release; 2.3.1 is the latest release.
 
 ### Build
 
@@ -125,7 +124,7 @@ Main sources:
 
 ### Documentation
 
-- [2.3.1 pre-release notes](docs/更新说明-2.3.1.md)
+- [2.3.1 release notes](docs/更新说明-2.3.1.md)
 - [2.3.0 release notes](docs/更新说明-2.3.0.md)
 - [2.2.0 release notes](docs/更新说明-2.2.0.md)
 - [2.0.0 release notes](docs/更新说明-2.0.0.md)
@@ -158,7 +157,7 @@ Main sources:
 
 自动应用每日必应壁纸，也可以手动从必应历史中挑选壁纸。支持 root（Magisk 模块）和免 root 两种用法。
 
-当前版本：**2.3.1**（versionCode `20031`，GitHub 预发布）<br>
+当前版本：**2.3.1**（versionCode `20031`，GitHub 正式发布）<br>
 作者：**JustinNeo**  
 许可证：[MIT](LICENSE)
 
@@ -177,14 +176,13 @@ Main sources:
 - **双屏切换**：目标为主屏 + 锁屏时，先换主屏、立即换锁屏，不再等待 5 秒。
 - **后台权限**：检测电池优化和厂商自启动；没有厂商自启动入口的类原生系统只检查电池优化；权限弹窗支持“不再提示”。
 - **Magisk 模块**：配置 appops、Doze 白名单、standby bucket，提供模块 Action 按钮和 daemon；模块脚本与 1.2.x 保持兼容。
-- **升级兼容**：包名 `com.bingwall`、签名与 1.x 一致；同签名 APK 可覆盖安装 1.2.3/1.2.4、2.0.0（以及内部 2.1.0 构建）、2.2.0 和 2.3.0，旧设置和手动缓存保留。2.3.0 升级后默认使用 MIUIX（2.2.0 没有界面风格设置），MD3E 仍可在设置中选择。2.3.1 是在 2.3.0 之上的预发布 UI/修复版本。2.2.0 的旧缓存/状态日期键迁移逻辑不变；如可能回滚，请先备份 App 数据。
+- **升级兼容**：包名 `com.bingwall`、签名与 1.x 一致；同签名 APK 可覆盖安装 1.2.3/1.2.4、2.0.0（以及内部 2.1.0 构建）、2.2.0 和 2.3.0，旧设置和手动缓存保留。2.3.0 升级后默认使用 MIUIX（2.2.0 没有界面风格设置），MD3E 仍可在设置中选择。2.3.1 是在 2.3.0 之上的 UI/修复版本。2.2.0 的旧缓存/状态日期键迁移逻辑不变；如可能回滚，请先备份 App 数据。
 
-### 2.3.1 发布产物（预发布）
+### 2.3.1 发布产物
 
-2.3.1 已作为 GitHub **预发布（pre-release）** 发布（`v2.3.1`）；最新稳定版仍是 2.3.0（`v2.3.0`）。与 2.3.0 相比，2.3.1 为所有 MIUIX `WindowDialog` 增加了打开/关闭动画（其中“应用位置”会先等关闭动画结束再打开“应用间隔”），单张壁纸应用时按钮显示“完成”、多张显示“下一步”，MIUIX 手动轮换间隔范围改为 1 分钟～24 小时，并修复两种界面中的“恢复自动更新”和后台权限按钮布局。
+2.3.1 已作为 GitHub 正式版发布（`v2.3.1`），上一个版本是 2.3.0（`v2.3.0`）。与 2.3.0 相比，2.3.1 为所有 MIUIX `WindowDialog` 增加了打开/关闭动画（其中“应用位置”会先等关闭动画结束再打开“应用间隔”），单张壁纸应用时按钮显示“完成”、多张显示“下一步”，MIUIX 手动轮换间隔范围改为 1 分钟～24 小时，并修复两种界面中的“恢复自动更新”和后台权限按钮布局。
 
-GitHub 预发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
-最新稳定版：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.0
+GitHub 发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
 
 - 免 root：`BingWall-App-2.3.1.apk`，直接安装。
 - root：`BingWall-Magisk-2.3.1.zip`，在 Magisk 中刷入。模块内置同一个 APK，并配置后台权限；刷入后重启即可。
@@ -199,7 +197,7 @@ GitHub 预发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
 - root：用 Magisk 刷入新模块 zip，模块会重新安装内置 APK。
 - 升级到 2.3.1 前建议先备份旧 App/模块和数据。
 - 发布包使用项目自己的签名密钥签名；从源码自行构建的包签名不同，不能覆盖安装发布包。
-- 2.3.1 不改变包名和签名密钥，2.3.0 的数据与缓存保留，回退到 2.3.0 也会保留 App 数据。若要完整回退到 2.2.0 之前的版本，请同时恢复升级前的 App 数据备份与对应 APK/模块 zip。2.3.0 是 GitHub 上最新稳定版；2.3.1 是预发布版本。
+- 2.3.1 不改变包名和签名密钥，2.3.0 的数据与缓存保留，回退到 2.3.0 也会保留 App 数据。若要完整回退到 2.2.0 之前的版本，请同时恢复升级前的 App 数据备份与对应 APK/模块 zip。2.3.0 是上一个 GitHub 发布版本；2.3.1 是最新正式版。
 
 ### 构建
 
@@ -277,7 +275,7 @@ LICENSE
 
 ### 文档
 
-- [2.3.1 预发布说明](docs/更新说明-2.3.1.md)
+- [2.3.1 更新说明](docs/更新说明-2.3.1.md)
 - [2.3.0 更新说明](docs/更新说明-2.3.0.md)
 - [2.2.0 更新说明](docs/更新说明-2.2.0.md)
 - [2.0.0 更新说明](docs/更新说明-2.0.0.md)
