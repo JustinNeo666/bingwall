@@ -108,6 +108,7 @@ package-release.py        cross-platform packaging script
 package-release.ps1       PowerShell wrapper (calls the Python script)
 keystore.properties.example
 LICENSE
+THIRD-PARTY-NOTICES.md   third-party attribution and licence texts
 ```
 
 Main sources:
@@ -150,6 +151,10 @@ Main sources:
 ### Licence
 
 [MIT Licence](LICENSE) © 2026 JustinNeo
+
+### Credits / Third-party notices
+
+- **[Miuix](https://github.com/compose-miuix-ui/miuix)** — the Compose Multiplatform UI library used for the MIUIX interface (version `0.9.5-rc06`); created and maintained by **YuKongA** and `compose-miuix-ui` contributors, licensed under **Apache License 2.0**. Copyright 2025, compose-miuix-ui contributors. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for attribution and the full license text.
 
 ---
 
@@ -259,6 +264,7 @@ package-release.py        跨平台打包脚本
 package-release.ps1       PowerShell 包装器（调用 Python 脚本）
 keystore.properties.example
 LICENSE
+THIRD-PARTY-NOTICES.md   第三方署名与许可证文本
 ```
 
 主要源码：
@@ -301,3 +307,7 @@ LICENSE
 ### 许可证
 
 [MIT Licence](LICENSE) © 2026 JustinNeo
+
+### 致谢 / 第三方声明
+
+- **[Miuix](https://github.com/compose-miuix-ui/miuix)**：MIUIX 界面使用的 Compose Multiplatform UI 组件库（版本 `0.9.5-rc06`），由 **YuKongA** 与 `compose-miuix-ui` 贡献者开发/维护，采用 **Apache License 2.0**；版权 `Copyright 2025, compose-miuix-ui contributors`。完整署名与许可证全文见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
