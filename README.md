@@ -37,6 +37,7 @@ GitHub release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
 - Root: `BingWall-Magisk-2.3.1.zip`, flash in Magisk. The module embeds the same APK and configures background permissions; reboot after flashing.
 - Source: `bingwall-2.3.1-source.zip`.
 - Checksums: `SHA256SUMS.txt`.
+- Third-party notices: `THIRD-PARTY-NOTICES.md` (also bundled in the APK under `assets/licenses/` and in the source package).
 
 Requirements: Android 7.0+ (minSdk 24). targetSdk stays at 30 to preserve the 1.x exact-alarm and background behaviour.
 
@@ -154,7 +155,10 @@ Main sources:
 
 ### Credits / Third-party notices
 
-- **[Miuix](https://github.com/compose-miuix-ui/miuix)** — the Compose Multiplatform UI library used for the MIUIX interface (version `0.9.5-rc06`); created and maintained by **YuKongA** and `compose-miuix-ui` contributors, licensed under **Apache License 2.0**. Copyright 2025, compose-miuix-ui contributors. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for attribution and the full license text.
+- **[Miuix](https://github.com/compose-miuix-ui/miuix)** — the Compose Multiplatform UI library used for the MIUIX interface (version `0.9.5-rc06`); created and maintained by **YuKongA** and `compose-miuix-ui` contributors, licensed under **Apache License 2.0**. Copyright 2025, compose-miuix-ui contributors.
+- **[AndroidX / Jetpack Compose / Material 3](https://developer.android.com/jetpack/androidx)** — Google's AndroidX libraries implementing the MD3E interface; Copyright The Android Open Source Project and contributors, licensed under **Apache License 2.0**.
+- **[MaterialKolor](https://github.com/jordond/materialkolor)** (`com.materialkolor:material-color-utilities:6.1.0`) — dynamic Material 3 colour utilities by **Jordon de Hoog**; MIT License (Copyright (c) 2026 Jordon de Hoog) and Apache License 2.0 (upstream Material Color Utilities).
+- See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for attribution and the full license texts; the same notices are packaged in the APK under `assets/licenses/THIRD-PARTY-NOTICES.md`.
 
 ---
 
@@ -193,6 +197,7 @@ GitHub 发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
 - root：`BingWall-Magisk-2.3.1.zip`，在 Magisk 中刷入。模块内置同一个 APK，并配置后台权限；刷入后重启即可。
 - 源码包：`bingwall-2.3.1-source.zip`。
 - 校验文件：`SHA256SUMS.txt`。
+- 第三方许可声明：`THIRD-PARTY-NOTICES.md`（同时打包在 APK 的 `assets/licenses/` 与源码包中）。
 
 系统要求：Android 7.0+（minSdk 24）。targetSdk 保持 30，用于保留 1.x 的精确闹钟和后台行为。
 
@@ -310,4 +315,7 @@ THIRD-PARTY-NOTICES.md   第三方署名与许可证文本
 
 ### 致谢 / 第三方声明
 
-- **[Miuix](https://github.com/compose-miuix-ui/miuix)**：MIUIX 界面使用的 Compose Multiplatform UI 组件库（版本 `0.9.5-rc06`），由 **YuKongA** 与 `compose-miuix-ui` 贡献者开发/维护，采用 **Apache License 2.0**；版权 `Copyright 2025, compose-miuix-ui contributors`。完整署名与许可证全文见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+- **[Miuix](https://github.com/compose-miuix-ui/miuix)**：MIUIX 界面使用的 Compose Multiplatform UI 组件库（版本 `0.9.5-rc06`），由 **YuKongA** 与 `compose-miuix-ui` 贡献者开发/维护，采用 **Apache License 2.0**；版权 `Copyright 2025, compose-miuix-ui contributors`。
+- **[AndroidX / Jetpack Compose / Material 3](https://developer.android.com/jetpack/androidx)**：Google AndroidX 组件库，实现 MD3E 界面；版权归 Android Open Source Project 及贡献者，采用 **Apache License 2.0**。
+- **[MaterialKolor](https://github.com/jordond/materialkolor)**（`com.materialkolor:material-color-utilities:6.1.0`）：由 **Jordon de Hoog** 开发的动态 Material 3 取色工具；MIT License（`Copyright (c) 2026 Jordon de Hoog`）+ Apache License 2.0（上游 Material Color Utilities）。
+- 完整署名与许可证全文见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)；同一份声明也打包在 APK 的 `assets/licenses/THIRD-PARTY-NOTICES.md`。

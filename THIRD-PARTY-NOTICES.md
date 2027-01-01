@@ -18,6 +18,51 @@ BingWall 使用了以下第三方软件；其许可证与 BingWall 自身的 MIT
 Miuix is an independent open-source project; it is not authored by, or affiliated with, BingWall. KernelSU is a separate project that also uses Miuix.
 Miuix 是一个独立的开源项目，并非 BingWall 开发，也与 BingWall 无隶属关系；KernelSU 是另一个同样使用 Miuix 的项目。
 
+## AndroidX / Jetpack Compose / Material 3
+
+- **Project / 项目**: AndroidX (Jetpack Compose, Material 3 / Material 3 Expressive, Activity, Lifecycle, Core, NavigationEvent and related AndroidX libraries)
+- **Repository / 仓库**: https://github.com/androidx/androidx and https://developer.android.com/jetpack/androidx
+- **Copyright / 版权**: Copyright The Android Open Source Project and contributors
+- **License / 许可证**: Apache License 2.0 (SPDX-License-Identifier: Apache-2.0)
+- **Direct versions / 直接依赖版本**: `androidx.core:core-ktx:1.13.1`, `androidx.activity:activity-compose:1.13.0`, `androidx.navigationevent:navigationevent-compose:1.2.0`, `androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7`, Compose BOM `2026.12.00` (`androidx.compose.ui:ui`, `androidx.compose.foundation:foundation`, `androidx.compose.material3:material3`, `androidx.compose.material:material-icons-core`), plus transitive AndroidX libraries
+- **License copy / 许可证副本**: below / 见下方; upstream AAR artifacts provide `LICENSE.txt` where included / 上游 AAR 构件在提供时包含 `LICENSE.txt`
+- **NOTICE**: The AndroidX artifacts used here do not provide a separate NOTICE file. / 这里使用的 AndroidX 构件未提供单独 NOTICE 文件。
+
+## MaterialKolor
+
+- **Project / 项目**: MaterialKolor — dynamic Material 3 color utilities (`com.materialkolor:material-color-utilities:6.1.0`; Android artifact `material-color-utilities-android`)
+- **Repository / 仓库**: https://github.com/jordond/materialkolor
+- **Author / 作者**: Jordon de Hoog
+- **Copyright / 版权**: Copyright (c) 2026 Jordon de Hoog
+- **License / 许可证**: MIT License (MaterialKolor) and Apache License 2.0 (upstream Material Color Utilities)
+- **License copies / 许可证副本**: MIT text below; Apache 2.0 text below / 下方 MIT 与 Apache 2.0 全文
+
+### MIT License (MaterialKolor)
+
+```text
+MIT License
+
+Copyright (c) 2026 Jordon de Hoog
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ### Apache License 2.0 / Apache 2.0 许可证全文
 
 ```text
