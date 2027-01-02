@@ -1,5 +1,16 @@
 # bingwall — Bing Daily Wallpaper / 必应每日壁纸
 
+> [!TIP]
+> 🎨 **想先体验界面？本仓库提供 UI Demo 2.3.1，可直接下载安装体验！**
+> 独立包名与签名，可与正式版共存，不会覆盖正式版或改动你的壁纸；界面与交互同正式版 2.3.1，支持 MD3E / MIUIX（Android 12+，操作模拟数据）。
+> 👉 **[下载 UI Demo APK](https://github.com/JustinNeo666/bingwall/releases/download/v2.3.1/BingWall-UI-Demo-2.3.1.apk)**
+> Demo 使用与正式版相同的第三方组件，完整声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)，Demo APK 内也附带同一份。
+>
+> 🎨 **Want to try the UI first? Download BingWall UI Demo 2.3.1!**
+> Independent package name and signing key; installs alongside the official app without replacing it or changing your wallpaper. Same UI and interactions as official 2.3.1, with MD3E and MIUIX (Android 12+, simulated data).
+> 👉 **[Download UI Demo APK](https://github.com/JustinNeo666/bingwall/releases/download/v2.3.1/BingWall-UI-Demo-2.3.1.apk)**
+> The Demo uses the same third-party components as the official app; full notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and are bundled in the Demo APK as well.
+
 [English](#english) | [简体中文](#简体中文)
 
 ## English
@@ -38,6 +49,7 @@ GitHub release: https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
 - Source: `bingwall-2.3.1-source.zip`.
 - Checksums: `SHA256SUMS.txt`.
 - Third-party notices: `THIRD-PARTY-NOTICES.md` (also bundled in the APK under `assets/licenses/` and in the source package).
+- UI Demo (optional, try the interface first): `BingWall-UI-Demo-2.3.1.apk` — standalone UI Demo (`com.bingwall.composedemo`, independent signing key, Android 12+, simulated data). It installs alongside the official app and does not replace it; the same third-party notices are bundled at `assets/licenses/THIRD-PARTY-NOTICES.md`.
 
 Requirements: Android 7.0+ (minSdk 24). targetSdk stays at 30 to preserve the 1.x exact-alarm and background behaviour.
 
@@ -159,6 +171,7 @@ Main sources:
 - **[AndroidX / Jetpack Compose / Material 3](https://developer.android.com/jetpack/androidx)** — Google's AndroidX libraries implementing the MD3E interface; Copyright The Android Open Source Project and contributors, licensed under **Apache License 2.0**.
 - **[MaterialKolor](https://github.com/jordond/materialkolor)** (`com.materialkolor:material-color-utilities:6.1.0`) — dynamic Material 3 colour utilities by **Jordon de Hoog**; MIT License (Copyright (c) 2026 Jordon de Hoog) and Apache License 2.0 (upstream Material Color Utilities).
 - See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for attribution and the full license texts; the same notices are packaged in the APK under `assets/licenses/THIRD-PARTY-NOTICES.md`.
+- The same third-party notices apply to the UI Demo, and its APK also bundles them under `assets/licenses/THIRD-PARTY-NOTICES.md`.
 
 ---
 
@@ -198,6 +211,7 @@ GitHub 发布：https://github.com/JustinNeo666/bingwall/releases/tag/v2.3.1
 - 源码包：`bingwall-2.3.1-source.zip`。
 - 校验文件：`SHA256SUMS.txt`。
 - 第三方许可声明：`THIRD-PARTY-NOTICES.md`（同时打包在 APK 的 `assets/licenses/` 与源码包中）。
+- UI Demo（可选，先体验界面）：`BingWall-UI-Demo-2.3.1.apk`，独立 UI Demo（包名 `com.bingwall.composedemo`、独立签名、Android 12+、模拟数据），可与正式版共存、不覆盖正式版；第三方声明同样内置在 APK 的 `assets/licenses/THIRD-PARTY-NOTICES.md`。
 
 系统要求：Android 7.0+（minSdk 24）。targetSdk 保持 30，用于保留 1.x 的精确闹钟和后台行为。
 
@@ -319,3 +333,4 @@ THIRD-PARTY-NOTICES.md   第三方署名与许可证文本
 - **[AndroidX / Jetpack Compose / Material 3](https://developer.android.com/jetpack/androidx)**：Google AndroidX 组件库，实现 MD3E 界面；版权归 Android Open Source Project 及贡献者，采用 **Apache License 2.0**。
 - **[MaterialKolor](https://github.com/jordond/materialkolor)**（`com.materialkolor:material-color-utilities:6.1.0`）：由 **Jordon de Hoog** 开发的动态 Material 3 取色工具；MIT License（`Copyright (c) 2026 Jordon de Hoog`）+ Apache License 2.0（上游 Material Color Utilities）。
 - 完整署名与许可证全文见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)；同一份声明也打包在 APK 的 `assets/licenses/THIRD-PARTY-NOTICES.md`。
+- 同一份第三方声明同样适用于 UI Demo；Demo APK 内也在 `assets/licenses/THIRD-PARTY-NOTICES.md` 内置了一份。
